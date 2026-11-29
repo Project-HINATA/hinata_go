@@ -23,9 +23,9 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 
 Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices*` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
 
-`testAllServerNotices1`–`4` 按 `pages.json` 截图清单的顺序各覆盖四分之一的通知，`PRISM_NOTICE_CODES` 仍可只选部分通知。`xcodebuild` 使用 `-retry-tests-on-failure -test-iterations 2`：失败的测试方法会再跑一次，真正的回归会连续失败两次。
+`testAllServerNotices1`–`4` 按 `pages.json` 截图清单的顺序各覆盖四分之一的通知，`PRISM_NOTICE_CODES` 仍可只选部分通知。每个方法只在开始时启动一次 App，之后用 `scanpreview://audit?code=<code>` 切换到下一个通知：预览宿主收到后会换上全新的 view model 和视图树，上一个通知的弹窗、键盘和提示随之消失；它在不可见的 `preview-audit` 元素上标出当前通知，测试等到它变成新代码后再继续。CI 上每次启动 App 要花 5–8 秒建立自动化会话并等待 idle，约 90 个通知逐个重启要 15–23 分钟。读卡类通知（`action: capture`）会在后台轮询，还会退到主屏幕，所以它和紧随其后的那一个通知仍各自重新启动。`xcodebuild` 使用 `-retry-tests-on-failure -test-iterations 2`：失败的测试方法会再跑一次，真正的回归会连续失败两次。
 
-拆分和重试针对的是模拟器自身的后台任务。2026-11-29 起 CI 多次在原先的单个 `testAllServerNotices` 里失败，报错为 `Failed to terminate` 或 `does not have a process ID`；失败的通知每次不同，之后的测试方法均正常。PR #37 在 CI 上记录了测试期间的进程情况：模拟器启动后不固定的某个时刻，会集中拉起 `BackgroundShortcutRunner`、`healthappd`、地图与健康 Widget，随后是 `intelligenceflowd`；这段时间 XCTest 每一步都明显变慢。当次两组运行都遇到了这种情况：一组的迭代变为 45–59 秒但仍通过；另一组恰好卡在终止 App 上，终止超时导致失败。整个过程中 runner 不超过约 400 MB、没有 swap，关闭 Xcode 自带屏幕采集的一组同样失败，因此排除了内存累积和自动截图。原先的单个方法要跑 15–23 分钟，遇到这种情况就整体失败，重跑代价也大，所以拆成四个短方法再重试。
+拆分和重试针对的是模拟器自身的后台任务。2026-11-29 起 CI 多次在原先的单个 `testAllServerNotices` 里失败，报错为 `Failed to terminate` 或 `does not have a process ID`；失败的通知每次不同，之后的测试方法均正常。PR #37 在 CI 上记录了测试期间的进程情况：模拟器启动后不固定的某个时刻，会集中拉起 `BackgroundShortcutRunner`、`healthappd`、地图与健康 Widget，随后是 `intelligenceflowd`；这段时间 XCTest 每一步都明显变慢。当次两组运行都遇到了这种情况：一组的迭代变为 45–59 秒但仍通过；另一组恰好卡在终止 App 上，终止超时导致失败。整个过程中 runner 不超过约 400 MB、没有 swap，关闭 Xcode 自带屏幕采集的一组同样失败，因此排除了内存累积和自动截图。原先的单个方法要跑 15–23 分钟，遇到这种情况就整体失败，重跑代价也大；因此现在拆成四个短方法，少重启 App，失败时再重试。
 
 Simulator job 在测试期间每 20 秒记录一次可用内存、swap、占用内存最多和 CPU 最高的进程（`test/native/scan-preview/sample-load.sh`）。记录写入 artifact 中的 `scan-load.log`；步骤日志末尾打印各进程的内存峰值，以及前十个进程合计超过两个核的采样点。测试失败时仍会导出截图。
 

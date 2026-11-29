@@ -101,6 +101,7 @@
 		F3E4AD9273D1DCD5A6ECADA7 /* ClipSignInButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipSignInButtons.swift; sourceTree = "<group>"; };
 		F51E67DC024C99140CA02DD2 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F8A32E29E77DEFC6DD7EA908 /* Settlement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settlement.swift; sourceTree = "<group>"; };
+		FD11E59CBC22E1D40231DA80 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -187,6 +188,7 @@
 			isa = PBXGroup;
 			children = (
 				EA1819A38545D5B85D47440B /* App.swift */,
+				FD11E59CBC22E1D40231DA80 /* Info.plist */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -465,6 +467,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -482,6 +485,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

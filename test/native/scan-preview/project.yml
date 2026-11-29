@@ -35,6 +35,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: moe.neri.hinatago.scanpreview
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    # `scanpreview://audit?code=<code>` shows another notice without relaunching (see App.swift).
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: moe.neri.hinatago.scanpreview
+            CFBundleURLSchemes: [scanpreview]
   ScanPreviewTests:
     type: bundle.ui-testing
     platform: iOS

@@ -82,13 +82,32 @@ final class ScanScreenshots: XCTestCase {
     let selected = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"].map { Set($0.split(separator: ",").map(String.init)) }
     let all = fixture["screenshots"] as! [[String: Any]]
     let size = (all.count + parts - 1) / parts
+    var running: XCUIApplication?
+    var previousAction: String?
     for item in all.dropFirst(part * size).prefix(size) {
       if let selected, !selected.contains(item["code"] as! String) { continue }
       let code = item["code"] as! String
-      let app = XCUIApplication()
-      app.launchArguments = ["audit-code=\(code)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-      app.launch()
       let action = item["action"] as! String
+      // A launch costs XCTest several seconds; the app instead swaps in a fresh model and views
+      // for the next notice. Capturing a card polls in the background and leaves the app, so it
+      // starts (and leaves behind) a new launch.
+      let app: XCUIApplication
+      if let running, action != "capture", previousAction != "capture" {
+        app = running
+        app.open(URL(string: "scanpreview://audit?code=\(code)")!)
+        let shown = app.descendants(matching: .any)["preview-audit"]
+        expectation(for: NSPredicate(format: "label == %@", code), evaluatedWith: shown)
+        waitForExpectations(timeout: 10)
+        // The swap takes the previous notice's dialog and keyboard with its views.
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5), code)
+      } else {
+        running?.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["audit-code=\(code)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+      }
+      running = app
+      previousAction = action
       if action == "none" {
         XCTAssertTrue(app.staticTexts["测试店铺"].waitForExistence(timeout: 20), code)
       } else {
@@ -147,8 +166,8 @@ final class ScanScreenshots: XCTestCase {
         XCTAssertTrue(app.staticTexts["bind ABC12345"].waitForExistence(timeout: 10))
       }
       attach(app, name: "all-\(code)")
-      app.terminate()
     }
+    running?.terminate()
   }
 
   func testToastSwipeDismissal() {
