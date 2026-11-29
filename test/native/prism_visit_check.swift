@@ -40,6 +40,11 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
   }
 }
 
+extension PrismPage {
+  /// The store tab's items are on screen.
+  var showsStore: Bool { allBlocks().contains { $0.id == "store-row:p50" } }
+}
+
 @main struct PrismVisitCheck {
   @MainActor static func main() async throws {
     refuseKeychainDialogs()
@@ -206,7 +211,7 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
         return empty
       case "redeem":
         if item == "store" { return PageFixtures.shopPage("rechargeStore") }
-        if item == "offer:p50" { return PageFixtures.shopPage("rechargeConfirm") }
+        if item == "checkout" { return PageFixtures.shopPage("rechargeCheckout") }
         return PageFixtures.shopPage(redeemed ? "redeemDone" : "redeemForm")
       case "history":
         if let item {
@@ -601,16 +606,20 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     precondition(PrismSwipe.settle(travel: 150, velocity: 3000, width: 360) == .open)
     precondition(PrismSwipe.settle(travel: commit, velocity: 0, width: 360) == .run)
 
-    // The recharge sheet is made of preset blocks; a product's receipt field must work as a form field.
+    // The recharge sheet is made of preset blocks; the cart's receipts must work as a form field.
     let decodedStore = try decodePage(PageFixtures.shopPage("rechargeStore"))
-    precondition(decodedStore.list(id: "store-products")?.layout == "grid")
-    let decodedConfirm = try decodePage(PageFixtures.shopPage("rechargeConfirm"))
+    precondition(decodedStore.allBlocks().contains { if case .row(let row) = $0 { return row.layout == "grid" }; return false })
+    precondition(decodedStore.allBlocks().contains { if case .section(let section) = $0 { return section.style == "tile" }; return false })
+    let decodedPicked = try decodePage(PageFixtures.shopPage("rechargePicked"))
+    precondition(decodedPicked.button(id: "gift-checkout")?.open == PrismPageTarget(view: "redeem", item: "checkout"))
+    let decodedConfirm = try decodePage(PageFixtures.shopPage("rechargeCheckout"))
     let purchase = decodedConfirm.button(id: "gift-purchase")!
     let unpicked = decodedConfirm.reconciledValues(from: [:])
-    precondition(decodedConfirm.fieldIds == ["proof:p50"] && !decodedConfirm.canSubmit(purchase, values: unpicked))
-    let picked: [String: PrismPageValue] = ["proof:p50": .string("data:image/png;base64,YQ==")]
+    precondition(decodedConfirm.fieldIds == ["proofs"] && !decodedConfirm.canSubmit(purchase, values: unpicked))
+    let pictures = ["data:image/png;base64,YQ==", "data:image/png;base64,Yg=="]
+    let picked: [String: PrismPageValue] = ["proofs": .strings(pictures)]
     precondition(decodedConfirm.canSubmit(purchase, values: picked))
-    precondition(decodedConfirm.collectedPayload(for: purchase, values: picked)["proof"] as? String == "data:image/png;base64,YQ==")
+    precondition(decodedConfirm.collectedPayload(for: purchase, values: picked)["proofs"] as? [String] == pictures)
     let decodedDone = try decodePage(PageFixtures.shopPage("rechargeDone"))
     precondition(decodedDone.button(id: "receipt-close")?.action == "sheet.close")
     // Redeeming and buying end on one receipt: the same blocks, whichever way it was paid for.
@@ -821,29 +830,29 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     await model.pressSheet(redeemBtn, collected: ["code": "GOOD"])
     precondition(redeemCalls == 2 && model.sheetPage?.button(id: "receipt-close")?.action == "sheet.close")
     redeemed = false
-    // A tab replaces what the level shows; a product drills in; coming back keeps the tab.
+    // A tab replaces what the level shows; checking out drills in; coming back keeps the tab.
     await model.openAccountSheet(view: "redeem")
     await model.replaceSheetTarget(PrismPageTarget(view: "redeem", item: "store"))
     precondition(model.sheetStack == [PrismPageTarget(view: "redeem")], "A tab must not drill into the sheet")
-    precondition(model.sheetPage?.list(id: "store-products") != nil && model.sheetPage(for: PrismPageTarget(view: "redeem")) != nil)
-    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "offer:p50"))
+    precondition(model.sheetPage?.showsStore == true && model.sheetPage(for: PrismPageTarget(view: "redeem")) != nil)
+    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "checkout"))
     precondition(model.sheetStack.count == 2 && model.sheetPage?.title == "确认购买")
     await model.popSheetTarget()
-    precondition(model.sheetPage?.list(id: "store-products") != nil)
+    precondition(model.sheetPage?.showsStore == true)
     await model.reloadAccountSheet()
-    precondition(model.sheetPage?.list(id: "store-products") != nil, "Reading again must read the tab picked")
-    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "offer:p50"))
+    precondition(model.sheetPage?.showsStore == true, "Reading again must read the tab picked")
+    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "checkout"))
     // A picture far longer than any defaults key still submits once, under one operation id.
     let picture = "data:image/png;base64," + String(repeating: "A", count: 1_000_000)
-    await model.pressSheet(model.sheetPage!.button(id: "gift-purchase")!, collected: ["proof": picture])
+    await model.pressSheet(model.sheetPage!.button(id: "gift-purchase")!, collected: ["proofs": [picture, picture + "B"]])
     precondition(model.sheetPage?.button(id: "receipt-close") != nil)
     let purchaseSent = shopActions.last!
     let purchasePayload = purchaseSent["payload"] as? [String: Any]
-    precondition(purchaseSent["action"] as? String == "gift.purchase" && purchasePayload?["presentId"] as? String == "p50")
-    precondition(purchasePayload?["proof"] as? String == picture)
+    precondition(purchaseSent["action"] as? String == "gift.purchase" && purchasePayload?["quote"] as? String == "fixture-quote")
+    precondition(purchasePayload?["proofs"] as? [String] == [picture, picture + "B"])
     precondition(UserDefaults.standard.dictionaryRepresentation().keys.allSatisfy { $0.count < 1_000 })
     await model.openAccountSheet(view: "redeem")
-    precondition(model.sheetPage?.list(id: "store-products") == nil, "Reopening starts at the first tab")
+    precondition(model.sheetPage?.showsStore != true, "Reopening starts at the first tab")
     // A tab is the picked one at once, the page is never put into loading under it, and a read that
     // fails leaves the level on the tab it shows.
     var dimmed = false
@@ -853,15 +862,15 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     let storeTab = PrismPageTarget(view: "redeem", item: "store")
     failStoreTab = true
     await model.replaceSheetTarget(storeTab)
-    precondition(model.sheetPendingTab == nil && model.sheetPage?.list(id: "store-products") == nil && model.sheetError != nil)
+    precondition(model.sheetPendingTab == nil && model.sheetPage?.showsStore != true && model.sheetError != nil)
     failStoreTab = false
     await model.reloadAccountSheet()
-    precondition(model.sheetPage?.list(id: "store-products") == nil && model.sheetPage?.button(id: "redeem-submit") != nil,
+    precondition(model.sheetPage?.showsStore != true && model.sheetPage?.button(id: "redeem-submit") != nil,
                  "A refused tab must not be what reading again reads")
     dimmed = false
     await model.replaceSheetTarget(storeTab)
     precondition(!dimmed && tabsPicked == [storeTab, storeTab] && model.sheetPendingTab == nil)
-    precondition(model.sheetPage?.list(id: "store-products") != nil && model.sheetError == nil)
+    precondition(model.sheetPage?.showsStore == true && model.sheetError == nil)
     watchLoading.cancel(); watchPending.cancel()
     await model.openAccountSheet(view: "bill")
     let sheetCheckout = model.sheetPage!.allBlocks().compactMap { if case .button(let b) = $0, b.id == "checkout" { return b }; return nil }.first!

@@ -360,18 +360,19 @@ final class ScanScreenshots: XCTestCase {
     XCTAssertTrue(product.waitForExistence(timeout: 10))
     settle()
 
-    product.tap()
+    app.buttons["添加 50 元余额"].tap()
+    let checkout = app.buttons["去结算"]
+    XCTAssertTrue(checkout.waitForExistence(timeout: 20), "A cart that holds something offers to pay for it")
+    settle()
+    attach(app, name: "r3-products-picked")
+    checkout.tap()
     XCTAssertTrue(app.navigationBars["确认购买"].waitForExistence(timeout: 20))
     settle()
     attach(app, name: "r4-confirm-empty")
     XCTAssertLessThan(titleHeight("确认购买"), 0.2, "The confirm step opens the sheet fully")
     let submit = app.buttons["提交凭证并领取"]
     XCTAssertFalse(submit.isEnabled)
-    assertClear(text("PNG / JPEG / WebP · ≤ 1 MB"), of: submit, "The upload hint")
     XCTAssertGreaterThan(app.navigationBars["确认购买"].buttons.count, 1, "The confirm step keeps its way back")
-
-    app.buttons["复制"].tap()
-    XCTAssertTrue(app.buttons["已复制"].waitForExistence(timeout: 3))
 
     button(containing: "上传转账凭证").tap()
     // The system picker runs out of process; its photos still answer as elements of this app. Its
@@ -383,11 +384,12 @@ final class ScanScreenshots: XCTestCase {
     // The newest photo, the receipt, is the first in the grid.
     // Another process's cell is not "hittable" to XCTest; a touch at its centre reaches it.
     photos.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    XCTAssertTrue(app.buttons["更换"].waitForExistence(timeout: 30), app.debugDescription)
+    // The picker takes several pictures, so what was ticked is confirmed.
+    app.buttons.matching(NSPredicate(format: "label IN %@", ["添加", "Add"])).firstMatch.tap()
+    XCTAssertTrue(app.buttons["移除"].waitForExistence(timeout: 30), app.debugDescription)
     settle()
     attach(app, name: "r6-confirm-picked")
     XCTAssertTrue(submit.isEnabled)
-    assertClear(app.buttons["更换"], of: submit, "Replace")
     assertClear(app.buttons["移除"], of: submit, "Remove")
     assertClear(app.images["转账凭证预览"].exists ? app.images["转账凭证预览"] : button(containing: "转账凭证预览"), of: submit, "The thumbnail")
 
@@ -414,8 +416,10 @@ final class ScanScreenshots: XCTestCase {
     settle()
     XCTAssertGreaterThan(titleHeight("充值"), 0.35, "Reopening starts at half height")
     app.buttons["自助购买"].tap()
-    XCTAssertTrue(button(containing: "50 元余额").waitForExistence(timeout: 20))
-    button(containing: "50 元余额").tap()
+    XCTAssertTrue(app.buttons["添加 50 元余额"].waitForExistence(timeout: 20))
+    app.buttons["添加 50 元余额"].tap()
+    XCTAssertTrue(app.buttons["去结算"].waitForExistence(timeout: 20))
+    app.buttons["去结算"].tap()
     XCTAssertTrue(app.navigationBars["确认购买"].waitForExistence(timeout: 20))
     settle()
     app.navigationBars["确认购买"].buttons.element(boundBy: 0).tap()

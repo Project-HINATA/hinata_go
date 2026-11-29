@@ -165,24 +165,34 @@ struct ClipConsentBlock: View {
 }
 
 /// The preset picture field, backed by the system photo picker, which needs no photo library access.
+/// Pictures sit as upright thumbnails in one row, with a slot to add more while there is room.
 struct ClipUploadBlock: View {
   let upload: PrismPageUpload
   let context: ClipPageContext
-  @State private var selection: PhotosPickerItem?
+  @State private var selection: [PhotosPickerItem] = []
   @State private var reading = false
   @State private var problem: String?
-  @State private var preview: UIImage?
-  @State private var enlarged = false
+  /// Decoded once per picture: the page is drawn again far more often than pictures change.
+  @State private var previews: [String: UIImage] = [:]
+  @State private var enlarged: Enlarged?
 
-  private var current: String { context.page.stringValue(for: upload.id, in: context.values) }
+  private struct Enlarged: Identifiable {
+    let id = UUID()
+    let image: UIImage
+  }
+
+  private var pictures: [String] { context.page.stringsValue(for: upload.id, in: context.values) }
+  private var room: Int { max(0, upload.maxFiles - pictures.count) }
   private var off: Bool { context.busy || reading || upload.enabled == false }
+  private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 8), count: 4) }
+  private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if let preview, !current.isEmpty {
-        chosen(preview)
-      } else {
-        picker { empty }
+      header
+      LazyVGrid(columns: columns, spacing: 8) {
+        ForEach(pictures, id: \.self) { tile($0) }
+        if room > 0 { addTile }
       }
       if let problem {
         Label(problem, systemImage: "xmark.circle").font(.subheadline).foregroundStyle(.red)
@@ -190,76 +200,93 @@ struct ClipUploadBlock: View {
       if context.inlineNoticeAnchor == upload.id, let notice = context.inlineNotice { InlineNotice(notice: notice) }
     }
     .onChange(of: selection) {
-      guard let item = selection else { return }
-      selection = nil
-      Task { await take(item) }
+      guard !selection.isEmpty else { return }
+      let items = selection
+      selection = []
+      Task { await take(items) }
     }
     // The page can drop the value too: a field leaving and coming back starts empty.
-    .onChange(of: current, initial: true) {
-      if current.isEmpty { preview = nil }
-      else if preview == nil { preview = ClipPicture.image(fromDataURL: current) }
+    .onChange(of: pictures, initial: true) {
+      var next: [String: UIImage] = [:]
+      for url in pictures { next[url] = previews[url] ?? ClipPicture.image(fromDataURL: url) }
+      previews = next
     }
-    .fullScreenCover(isPresented: $enlarged) { lightbox }
+    .fullScreenCover(item: $enlarged) { lightbox($0.image) }
   }
 
-  private func picker<Content: View>(@ViewBuilder label: () -> Content) -> some View {
-    PhotosPicker(selection: $selection, matching: .images, label: label)
-      .disabled(off)
-  }
-
-  private var empty: some View {
-    VStack(spacing: 8) {
-      if reading { ProgressView() } else { Image(systemName: "photo.badge.plus").font(.title2) }
-      Text(verbatim: upload.label).font(.subheadline.weight(.semibold))
+  private var header: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(verbatim: upload.label).font(.subheadline.weight(.semibold))
+        Spacer(minLength: 8)
+        if upload.maxFiles > 1 {
+          Text(verbatim: "\(pictures.count)/\(upload.maxFiles)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        }
+      }
       if let hint = upload.hint { Text(verbatim: hint).font(.caption).foregroundStyle(.secondary) }
     }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, 26)
-    .overlay(
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
-        .strokeBorder(Color.primary.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
-    )
-    .contentShape(Rectangle())
   }
 
-  private func chosen(_ picture: UIImage) -> some View {
-    VStack(spacing: 10) {
-      Button { enlarged = true } label: {
-        Image(uiImage: picture).resizable().scaledToFit()
-          .frame(maxWidth: .infinity)
-          .frame(height: 180)
-          .background(prismCardFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-          .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+  /// An upright slot, the shape of a phone screenshot.
+  private func upright<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    Color.clear.aspectRatio(9.0 / 16.0, contentMode: .fit).overlay { content() }
+  }
+
+  private func tile(_ url: String) -> some View {
+    upright {
+      Button {
+        if let image = previews[url] { enlarged = Enlarged(image: image) }
+      } label: {
+        ZStack {
+          Rectangle().fill(prismCardFill)
+          if let image = previews[url] { Image(uiImage: image).resizable().scaledToFit() }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(shape)
+        .contentShape(shape)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(Text(verbatim: upload.previewLabel))
-      HStack(spacing: 10) {
-        Spacer(minLength: 0)
-        picker { Label(upload.replaceLabel, systemImage: "arrow.triangle.2.circlepath").font(.subheadline) }
-          .buttonStyle(.bordered)
-          .buttonBorderShape(.capsule)
-        Button(role: .destructive) {
-          preview = nil
-          problem = nil
-          context.setValue(upload.id, .string(""))
-        } label: {
-          Label(upload.removeLabel, systemImage: "trash").font(.subheadline)
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .disabled(off)
+    }
+    .overlay(alignment: .topTrailing) {
+      Button {
+        problem = nil
+        context.setValue(upload.id, .strings(pictures.filter { $0 != url }))
+      } label: {
+        Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
+          .frame(width: 24, height: 24)
+          .background(.black.opacity(0.55), in: Circle())
+          .padding(4)
+          .contentShape(Rectangle())
       }
+      .buttonStyle(.plain)
+      .disabled(off)
+      .accessibilityLabel(Text(verbatim: upload.removeLabel))
     }
   }
 
-  private var lightbox: some View {
+  private var addTile: some View {
+    PhotosPicker(selection: $selection, maxSelectionCount: room, selectionBehavior: .ordered, matching: .images) {
+      upright {
+        ZStack {
+          if reading { ProgressView() } else { Image(systemName: "plus").font(.title2).foregroundStyle(.secondary) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(shape.strokeBorder(Color.primary.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
+        .contentShape(shape)
+      }
+    }
+    .buttonStyle(.plain)
+    .disabled(off)
+    .accessibilityLabel(Text(verbatim: upload.addLabel))
+  }
+
+  private func lightbox(_ image: UIImage) -> some View {
     ZStack(alignment: .topTrailing) {
       Color.black.ignoresSafeArea()
-      if let preview {
-        Image(uiImage: preview).resizable().scaledToFit()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      }
-      Button { enlarged = false } label: {
+      Image(uiImage: image).resizable().scaledToFit()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      Button { enlarged = nil } label: {
         Image(systemName: "xmark").font(.headline).foregroundStyle(.white)
           .frame(width: 44, height: 44)
           .background(.white.opacity(0.18), in: Circle())
@@ -269,24 +296,24 @@ struct ClipUploadBlock: View {
     }
   }
 
-  private func take(_ item: PhotosPickerItem) async {
+  private func take(_ items: [PhotosPickerItem]) async {
     reading = true
-    problem = nil
+    problem = items.count > room ? upload.errors.tooMany : nil
     defer { reading = false }
-    guard let data = try? await item.loadTransferable(type: Data.self) else {
-      problem = upload.errors.unreadable
-      return
-    }
+    var next = pictures
     let limit = upload.maxBytes
-    switch await Task.detached(priority: .userInitiated, operation: { ClipPicture.dataURL(data, maxBytes: limit) }).value {
-    case .success(let url):
-      preview = ClipPicture.image(fromDataURL: url)
-      context.setValue(upload.id, .string(url))
-    case .failure(let failure):
-      preview = nil
-      context.setValue(upload.id, .string(""))
-      problem = failure == .tooLarge ? upload.errors.tooLarge : upload.errors.unreadable
+    for item in items.prefix(room) {
+      guard let data = try? await item.loadTransferable(type: Data.self) else {
+        problem = upload.errors.unreadable
+        continue
+      }
+      switch await Task.detached(priority: .userInitiated, operation: { ClipPicture.dataURL(data, maxBytes: limit) }).value {
+      // The same picture twice is the same receipt twice.
+      case .success(let url): if !next.contains(url) { next.append(url) }
+      case .failure(let failure): problem = failure == .tooLarge ? upload.errors.tooLarge : upload.errors.unreadable
+      }
     }
+    context.setValue(upload.id, .strings(next))
   }
 }
 

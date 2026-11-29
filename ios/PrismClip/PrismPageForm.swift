@@ -36,8 +36,8 @@ extension PrismPage {
         else { next[toggle.id] = .bool(toggle.defaultValue ?? false) }
       case .upload(let upload):
         guard next[upload.id] == nil else { continue }
-        if case .string(let s) = existing[upload.id] { next[upload.id] = .string(s) }
-        else { next[upload.id] = .string("") }
+        if case .strings(let pictures) = existing[upload.id] { next[upload.id] = .strings(pictures) }
+        else { next[upload.id] = .strings([]) }
       case .consent(let id, _):
         guard next[id] == nil else { continue }
         if case .bool(let b) = existing[id] { next[id] = .bool(b) }
@@ -52,6 +52,11 @@ extension PrismPage {
   func stringValue(for id: String, in values: [String: PrismPageValue]) -> String {
     if case .string(let s) = values[id] { return s }
     return ""
+  }
+
+  func stringsValue(for id: String, in values: [String: PrismPageValue]) -> [String] {
+    if case .strings(let s) = values[id] { return s }
+    return []
   }
 
   func boolValue(for id: String, in values: [String: PrismPageValue]) -> Bool {
@@ -82,7 +87,7 @@ extension PrismPage {
         }
       case .upload(let upload):
         if upload.required == true {
-          guard case .string(let picture) = values[upload.id], !picture.isEmpty else { return false }
+          guard !stringsValue(for: upload.id, in: values).isEmpty else { return false }
         }
       case .select(let select):
         if select.required == true {
@@ -119,8 +124,7 @@ extension PrismPage {
         else { out[key] = toggle.defaultValue ?? false }
       case .upload(let upload):
         let key = upload.name.flatMap { $0.isEmpty ? nil : $0 } ?? upload.id
-        if case .string(let s) = values[upload.id] { out[key] = s }
-        else { out[key] = "" }
+        out[key] = stringsValue(for: upload.id, in: values)
       case .consent(let cid, _):
         if case .bool(let b) = values[cid] { out[cid] = b }
         else { out[cid] = false }

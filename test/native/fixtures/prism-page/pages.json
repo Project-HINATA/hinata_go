@@ -8702,45 +8702,547 @@
           ]
         },
         {
-          "kind": "list",
-          "id": "store-products",
-          "items": [
+          "kind": "section",
+          "id": "store-section:余额充值",
+          "title": "余额充值",
+          "blocks": [
             {
-              "id": "p50",
-              "group": "余额充值",
-              "title": "50 元余额",
-              "trailing": "¥50.00",
-              "open": {
-                "view": "redeem",
-                "item": "offer:p50"
-              }
-            },
-            {
-              "id": "p100",
-              "group": "余额充值",
-              "title": "100 元余额",
-              "trailing": "¥100.00",
-              "open": {
-                "view": "redeem",
-                "item": "offer:p100"
-              }
-            },
-            {
-              "id": "pass",
-              "group": "通行证",
-              "title": "月卡",
-              "trailing": "¥199.00",
-              "open": {
-                "view": "redeem",
-                "item": "offer:pass"
-              }
+              "kind": "row",
+              "id": "store-row:p50",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "offer:p50",
+                  "style": "tile",
+                  "title": "50 元余额",
+                  "subtitle": "¥50.00",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-p50",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "add-p50",
+                          "label": "添加 50 元余额",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p50",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                },
+                {
+                  "kind": "section",
+                  "id": "offer:p100",
+                  "style": "tile",
+                  "title": "100 元余额",
+                  "subtitle": "¥100.00",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-p100",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "add-p100",
+                          "label": "添加 100 元余额",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p100",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                }
+              ],
+              "layout": "grid"
             }
-          ],
-          "layout": "grid"
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "store-section:通行证",
+          "title": "通行证",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "store-row:pass",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "offer:pass",
+                  "style": "tile",
+                  "title": "月卡",
+                  "subtitle": "¥199.00 · 已领取过",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-pass",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "add-pass",
+                          "label": "添加 月卡",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": false,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "pass",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                }
+              ],
+              "layout": "grid"
+            }
+          ]
         }
       ]
     },
-    "rechargeConfirm": {
+    "rechargePicked": {
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "",
+      "publicId": "",
+      "billingActive": false,
+      "offerPasskeySetup": false,
+      "title": "充值",
+      "blocks": [
+        {
+          "kind": "segments",
+          "id": "recharge-tabs",
+          "selected": "store",
+          "items": [
+            {
+              "id": "code",
+              "label": "兑换码",
+              "open": {
+                "view": "redeem"
+              }
+            },
+            {
+              "id": "store",
+              "label": "自助购买",
+              "open": {
+                "view": "redeem",
+                "item": "store"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "segments",
+          "id": "store-sections",
+          "selected": "all",
+          "items": [
+            {
+              "id": "all",
+              "label": "全部",
+              "open": {
+                "view": "redeem",
+                "item": "store"
+              }
+            },
+            {
+              "id": "section:余额充值",
+              "label": "余额充值",
+              "open": {
+                "view": "redeem",
+                "item": "store:余额充值"
+              }
+            },
+            {
+              "id": "section:通行证",
+              "label": "通行证",
+              "open": {
+                "view": "redeem",
+                "item": "store:通行证"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "store-section:余额充值",
+          "title": "余额充值",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "store-row:p50",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "offer:p50",
+                  "style": "tile",
+                  "title": "50 元余额",
+                  "subtitle": "¥50.00",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-p50",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "remove-p50",
+                          "label": "减少 50 元余额",
+                          "action": "gift.cart.remove",
+                          "icon": "minus",
+                          "size": "icon",
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p50",
+                            "item": "store"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        },
+                        {
+                          "kind": "text",
+                          "id": "count-p50",
+                          "text": "2",
+                          "style": "count"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "add-p50",
+                          "label": "添加 50 元余额",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p50",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                },
+                {
+                  "kind": "section",
+                  "id": "offer:p100",
+                  "style": "tile",
+                  "title": "100 元余额",
+                  "subtitle": "¥100.00",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-p100",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "remove-p100",
+                          "label": "减少 100 元余额",
+                          "action": "gift.cart.remove",
+                          "icon": "minus",
+                          "size": "icon",
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p100",
+                            "item": "store"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        },
+                        {
+                          "kind": "text",
+                          "id": "count-p100",
+                          "text": "1",
+                          "style": "count"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "add-p100",
+                          "label": "添加 100 元余额",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "p100",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                }
+              ],
+              "layout": "grid"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "store-section:通行证",
+          "title": "通行证",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "store-row:pass",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "offer:pass",
+                  "style": "tile",
+                  "title": "月卡",
+                  "subtitle": "¥199.00 · 已领取过",
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "quantity-pass",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "add-pass",
+                          "label": "添加 月卡",
+                          "action": "gift.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": false,
+                          "answerAsToast": true,
+                          "payload": {
+                            "presentId": "pass",
+                            "item": "store"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ]
+                }
+              ],
+              "layout": "grid"
+            }
+          ]
+        }
+      ],
+      "footer": [
+        {
+          "kind": "section",
+          "id": "gift-cart-bar",
+          "style": "card",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "gift-cart-bar-row",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "gift-cart-total",
+                  "style": "item",
+                  "title": "¥200.00",
+                  "subtitle": "已选 3 件",
+                  "blocks": []
+                },
+                {
+                  "kind": "button",
+                  "id": "gift-checkout",
+                  "label": "去结算",
+                  "action": "page.open",
+                  "style": "primary",
+                  "size": "compact",
+                  "open": {
+                    "view": "redeem",
+                    "item": "checkout"
+                  },
+                  "enabled": true,
+                  "needsLocation": false
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        }
+      ]
+    },
+    "rechargeCheckout": {
       "clientNotices": {
         "TICKET_EXPIRED": {
           "code": "TICKET_EXPIRED",
@@ -8902,20 +9404,26 @@
           "id": "order-summary",
           "items": [
             {
-              "id": "item",
-              "label": "已选项目",
-              "value": "50 元余额"
+              "id": "p50",
+              "label": "50 元余额 × 2",
+              "value": "¥100.00"
             },
             {
-              "id": "price",
-              "label": "金额",
-              "value": "¥50.00"
+              "id": "p100",
+              "label": "100 元余额 × 1",
+              "value": "¥100.00"
+            },
+            {
+              "id": "total",
+              "label": "合计",
+              "value": "¥200.00",
+              "tone": "accent"
             }
           ]
         },
         {
           "kind": "qr",
-          "id": "payment-qr:p50",
+          "id": "payment-qr",
           "items": [
             {
               "id": "code-0",
@@ -8934,20 +9442,22 @@
         },
         {
           "kind": "upload",
-          "id": "proof:p50",
-          "name": "proof",
-          "label": "上传转账凭证",
-          "hint": "需含金额、完整订单号和支付时间",
+          "id": "proofs",
+          "name": "proofs",
+          "label": "转账凭证",
+          "hint": "需含金额、完整订单号和支付时间；分几笔付款时每笔传一张",
           "required": true,
-          "maxBytes": 1048576,
+          "maxFiles": 4,
+          "maxBytes": 2097152,
+          "addLabel": "上传转账凭证",
           "previewLabel": "转账凭证预览",
-          "replaceLabel": "更换",
           "removeLabel": "移除",
           "closeLabel": "关闭",
           "errors": {
             "unsupported": "仅支持 PNG、JPEG 或 WebP 格式图片",
             "tooLarge": "图片过大，无法压缩上传，请换一张截图",
-            "unreadable": "读取图片失败，请重新选择"
+            "unreadable": "读取图片失败，请重新选择",
+            "tooMany": "最多上传 4 张"
           }
         }
       ],
@@ -8959,10 +9469,10 @@
           "action": "gift.purchase",
           "style": "primary",
           "collect": [
-            "proof:p50"
+            "proofs"
           ],
           "payload": {
-            "presentId": "p50"
+            "quote": "fixture-quote"
           },
           "enabled": true,
           "needsLocation": false
@@ -10278,6 +10788,70 @@
         }
       ]
     },
+    "PAYMENT_PROOF_AMOUNT_MISMATCH": {
+      "code": "PAYMENT_PROOF_AMOUNT_MISMATCH",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "付款金额对不上",
+      "body": "各张凭证的金额相加需等于应付合计。分几笔付款时请上传每一笔的支付详情截图，同一笔付款只需上传一次；金额付错请联系店铺 staff",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
+    "GIFT_CART_CHANGED": {
+      "code": "GIFT_CART_CHANGED",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "购物车或价格已变化，请核对合计后重新提交",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
+    "GIFT_CART_EMPTY": {
+      "code": "GIFT_CART_EMPTY",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "购物车是空的",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
+    "GIFT_CART_LIMIT": {
+      "code": "GIFT_CART_LIMIT",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "已达到可购买的数量上限",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
     "INVALID_PAYMENT_PROOF": {
       "code": "INVALID_PAYMENT_PROOF",
       "level": "error",
@@ -11337,6 +11911,70 @@
         }
       ]
     },
+    "PAYMENT_PROOF_AMOUNT_MISMATCH": {
+      "code": "PAYMENT_PROOF_AMOUNT_MISMATCH",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "Payment amounts don't add up",
+      "body": "The receipts must add up to the total. Upload one payment details screenshot for each transfer, each only once. If you paid the wrong amount, contact the shop staff.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
+    "GIFT_CART_CHANGED": {
+      "code": "GIFT_CART_CHANGED",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "Your cart or its prices changed. Check the total and submit again.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
+    "GIFT_CART_EMPTY": {
+      "code": "GIFT_CART_EMPTY",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "Your cart is empty.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
+    "GIFT_CART_LIMIT": {
+      "code": "GIFT_CART_LIMIT",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": null,
+      "body": "You have reached the most you can buy.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
     "INVALID_PAYMENT_PROOF": {
       "code": "INVALID_PAYMENT_PROOF",
       "level": "error",
@@ -12345,6 +12983,50 @@
       ]
     },
     {
+      "code": "PAYMENT_PROOF_AMOUNT_MISMATCH",
+      "body": "各张凭证的金额相加需等于应付合计。分几笔付款时请上传每一笔的支付详情截图，同一笔付款只需上传一次；金额付错请联系店铺 staff",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "PAYMENT_PROOF_AMOUNT_MISMATCH"
+      ]
+    },
+    {
+      "code": "GIFT_CART_CHANGED",
+      "body": "购物车或价格已变化，请核对合计后重新提交",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GIFT_CART_CHANGED"
+      ]
+    },
+    {
+      "code": "GIFT_CART_EMPTY",
+      "body": "购物车是空的",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GIFT_CART_EMPTY"
+      ]
+    },
+    {
+      "code": "GIFT_CART_LIMIT",
+      "body": "已达到可购买的数量上限",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GIFT_CART_LIMIT"
+      ]
+    },
+    {
       "code": "INVALID_PAYMENT_PROOF",
       "body": "请联系店铺 staff",
       "display": "dialog",
@@ -13106,7 +13788,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-29T20:21:46.780Z",
+    "expiresAt": "2026-11-30T00:42:56.808Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",

@@ -50,21 +50,30 @@ struct ClipSectionBlock: View {
   var body: some View {
     let isCard = section.style == "card"
     let isItem = section.style == "item"
-    let content = VStack(alignment: .leading, spacing: isItem ? 4 : 16) {
+    let isTile = section.style == "tile"
+    // A tile's only gap is the one before its controls, which the spacer below keeps.
+    let content = VStack(alignment: .leading, spacing: isItem ? 4 : isTile ? 0 : 16) {
       if section.title != nil || section.subtitle != nil {
         VStack(alignment: .leading, spacing: 4) {
           if let title = section.title {
             Text(verbatim: title)
-              .font(section.titleSize == "large" ? .title2.weight(.bold) : isItem ? .headline : .title3.weight(.semibold))
+              .font(section.titleSize == "large" ? .title2.weight(.bold) : isItem ? .headline : isTile ? .subheadline.weight(.semibold) : .title3.weight(.semibold))
               // A large line carries room above its glyphs; without this the top margin looks wider than the side.
               .padding(.top, section.titleSize == "large" ? -5 : 0)
           }
           if let subtitle = section.subtitle { Text(verbatim: subtitle).font(.subheadline).foregroundStyle(.secondary) }
         }
       }
+      // A tile's controls sit at its bottom end, whatever its neighbour's height.
+      if isTile { Spacer(minLength: 12) }
       if !section.blocks.isEmpty {
-        ClipPageBlockList(blocks: section.blocks, depth: depth + 1, context: context)
-          .environment(\.prismInCard, inCard || isCard)
+        let blocks = ClipPageBlockList(blocks: section.blocks, depth: depth + 1, context: context)
+          .environment(\.prismInCard, inCard || isCard || isTile)
+        if isTile {
+          VStack(alignment: .trailing, spacing: 8) { blocks }.frame(maxWidth: .infinity, alignment: .trailing)
+        } else {
+          blocks
+        }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,10 +81,18 @@ struct ClipSectionBlock: View {
       let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
       // A floating card has to stand off the cards that scroll under it.
       content.padding(20).background {
-        shape.fill(prismCardFill)
-          .shadow(color: .black.opacity(inFooter ? 0.14 : 0), radius: 15, y: 6)
+        ZStack {
+          // A card's fill lets what is behind through; over scrolling content it needs a backing.
+          if inFooter { shape.fill(.regularMaterial).shadow(color: .black.opacity(0.14), radius: 15, y: 6) }
+          shape.fill(prismCardFill)
+        }
       }
       .overlay { if inFooter { shape.strokeBorder(Color.primary.opacity(0.07)) } }
+    } else if isTile {
+      let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+      content.padding(12).frame(maxHeight: .infinity, alignment: .top)
+        .background(Color.primary.opacity(0.03), in: shape)
+        .overlay { shape.strokeBorder(Color.primary.opacity(0.07)) }
     } else {
       content
     }
@@ -98,6 +115,13 @@ struct ClipRowBlock: View {
   @ViewBuilder private var laidOut: some View {
     let blocks = row.blocks.filter(context.shows)
     switch row.layout {
+    case "grid":
+      HStack(alignment: .top, spacing: 12) {
+        ForEach(blocks) { child($0).frame(maxWidth: .infinity, maxHeight: .infinity) }
+        // A lone block keeps to its column.
+        if blocks.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
+      }
+      .fixedSize(horizontal: false, vertical: true)
     case "inline":
       HStack(alignment: .center, spacing: 6) {
         ForEach(blocks) { child($0) }

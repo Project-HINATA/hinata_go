@@ -57,6 +57,8 @@ struct ClipButtonBlock: View {
     // The one action the client runs itself.
     if button.action == "sheet.close" {
       context.closeSheet?()
+    } else if let target = button.open {
+      context.openTarget?(target)
     } else if button.confirm != nil {
       context.confirm(button)
     } else {

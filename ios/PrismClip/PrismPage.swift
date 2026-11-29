@@ -5,13 +5,14 @@ import Foundation
 
 /// A value the platform wants sent back as it is.
 enum PrismPageValue: Decodable, Equatable {
-  case string(String), number(Double), bool(Bool), null
+  case string(String), number(Double), bool(Bool), strings([String]), null
 
   init(from decoder: Decoder) throws {
     let value = try decoder.singleValueContainer()
     if let bool = try? value.decode(Bool.self) { self = .bool(bool) }
     else if let number = try? value.decode(Double.self) { self = .number(number) }
     else if let string = try? value.decode(String.self) { self = .string(string) }
+    else if let strings = try? value.decode([String].self) { self = .strings(strings) }
     else { self = .null }
   }
 
@@ -20,6 +21,7 @@ enum PrismPageValue: Decodable, Equatable {
     case .string(let value): return value
     case .number(let value): return value
     case .bool(let value): return value
+    case .strings(let value): return value
     case .null: return NSNull()
     }
   }
@@ -43,6 +45,8 @@ struct PrismPageButton: Decodable {
   var hideDuringCapture: Bool? = nil
   var wait: Wait? = nil
   var collect: [String]? = nil
+  /// Pressing it opens this page one level down and sends nothing.
+  var open: PrismPageTarget? = nil
   var confirm: Confirm? = nil
   var menu: Menu? = nil
   /// The value picked from `menu`, set by the client on the copy it confirms and sends.
@@ -281,6 +285,7 @@ struct PrismPageSection: Decodable {
 struct PrismPageRow: Decodable {
   let id: String
   /// `trailing`: the last block hugs its content. `inline`: every block does.
+  /// `grid`: two columns of equal width and height; a lone block keeps to its column.
   var layout: String? = nil
   /// An action on the whole row, out of sight until the row is swiped towards its start.
   var swipe: PrismPageButton? = nil
@@ -387,6 +392,7 @@ struct PrismPageToggle: Decodable {
 }
 
 /// A picture the player picks. Its value is an image data URL no larger than `maxBytes` once decoded.
+/// Pictures shown as upright thumbnails. The value is always a list of image data URLs.
 struct PrismPageUpload: Decodable {
   let id: String
   var name: String? = nil
@@ -394,9 +400,11 @@ struct PrismPageUpload: Decodable {
   var hint: String? = nil
   var required: Bool? = nil
   var enabled: Bool? = nil
+  /// The most pictures it takes.
+  let maxFiles: Int
   let maxBytes: Int
+  let addLabel: String
   let previewLabel: String
-  let replaceLabel: String
   let removeLabel: String
   let closeLabel: String
   let errors: Errors
@@ -405,6 +413,7 @@ struct PrismPageUpload: Decodable {
     let unsupported: String
     let tooLarge: String
     let unreadable: String
+    let tooMany: String
   }
 }
 
