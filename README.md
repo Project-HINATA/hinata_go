@@ -169,3 +169,5 @@ HINATA Go 是一款多平台 NFC 卡片工具与无线刷卡客户端，支持 *
 - 使用文档：<https://hinata.neri.moe/go/>
 - 网页端入口：<https://go.neri.moe>
 - 交流群：[QQ 1085979135](https://qun.qq.com/universal-share/share?ac=1&authKey=YzIhakJWJ7BmvG%2F1JJLr27LFwpC050aWFeatFIjOhQM0i5RgEOVVZHuDop7nvlV%2F&busi_data=eyJncm91cENvZGUiOiIxMDg1OTc5MTM1IiwidG9rZW4iOiJHOHEwYmlqYWNyakJaeDlGQ1B2Mm5TUUNCUTZESUo2cGtpWUZwZEkrSVAyOTJwUmNsWWFnckd5NmdvMDJhMWtGIiwidWluIjoiMTAxNTkyOTQ1MiJ9&data=Dp-q7I-pDdniotBs8a4b6u7WM2CuxwRxphBKcVkxtF_IB8A1xp4oKNytX9NglpUJcpD0wc2hjgP4dIF4-7xpkw&svctype=4&tempid=h5_group_info)
+
+收款码由共享页面 `qr` 块（`items` 为 `id`、`label`、链接 `value`，`caption` 为可选说明）通过 Core Image 本地绘制，一次显示一个，最大宽度 176pt；多个码时用竖排胶囊按钮切换（`ClipQrChoices`），放在二维码左侧，整列高度不超过二维码卡片、按钮在列内垂直居中，放不下时滚动（后面还有按钮的那一侧边缘渐隐）；选中项用该码的 `color` 填色、白字，未选中为描边，`color` 缺省为灰色；选中项只存在本机，不请求服务器。玩家可截图保存后扫码付款。
