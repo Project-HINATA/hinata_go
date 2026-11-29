@@ -21,11 +21,13 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 
 ### Simulator 通知回归
 
-Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
+Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices*` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
 
-`ScanPreview` scheme 关闭 Xcode 自带的屏幕采集（`captureScreenshotsAutomatically: false`，即 `systemAttachmentLifetime = keepNever`）；需要保留的截图由测试自行附加。默认设置会对整个测试方法录屏、并为每一步截图，测试成功后才丢弃，但在方法结束前一直保留。`testAllServerNotices` 在一个方法内对约 90 个通知逐一启动和终止 App，持续 15–23 分钟。2026-11-29 起 CI 多次在该方法进行到 600–1000 秒时失败：此前各步耗时平稳，随后快照与终止在约一分钟内变慢，最终 `Failed to terminate` 或 `does not have a process ID`；失败时所处的通知各不相同，后续测试方法均恢复正常。本机同期也出现 `ScanPreviewTests-Runner` 与 `DTServiceHub` 各增至约 21 GB 的情况。以上现象与采集数据在方法内累积相符，但尚未经内存数据证实。
+`testAllServerNotices1`–`4` 按 `pages.json` 截图清单的顺序各覆盖四分之一的通知，`PRISM_NOTICE_CODES` 仍可只选部分通知。`xcodebuild` 使用 `-retry-tests-on-failure -test-iterations 2`：失败的测试方法会再跑一次，真正的回归会连续失败两次。
 
-Simulator job 在测试期间每 20 秒记录一次可用内存、swap 和占用最多的进程（`test/native/scan-preview/sample-memory.sh`）。记录写入 artifact 中的 `scan-memory.log`，各进程的峰值打印在该步骤日志末尾。测试失败时仍会导出截图。
+拆分和重试针对的是模拟器自身的后台任务。2026-11-29 起 CI 多次在原先的单个 `testAllServerNotices` 里失败，报错为 `Failed to terminate` 或 `does not have a process ID`；失败的通知每次不同，之后的测试方法均正常。PR #37 在 CI 上记录了测试期间的进程情况：模拟器启动后不固定的某个时刻，会集中拉起 `BackgroundShortcutRunner`、`healthappd`、地图与健康 Widget，随后是 `intelligenceflowd`；这段时间 XCTest 每一步都明显变慢。当次两组运行都遇到了这种情况：一组的迭代变为 45–59 秒但仍通过；另一组恰好卡在终止 App 上，终止超时导致失败。整个过程中 runner 不超过约 400 MB、没有 swap，关闭 Xcode 自带屏幕采集的一组同样失败，因此排除了内存累积和自动截图。原先的单个方法要跑 15–23 分钟，遇到这种情况就整体失败，重跑代价也大，所以拆成四个短方法再重试。
+
+Simulator job 在测试期间每 20 秒记录一次可用内存、swap、占用内存最多和 CPU 最高的进程（`test/native/scan-preview/sample-load.sh`）。记录写入 artifact 中的 `scan-load.log`；步骤日志末尾打印各进程的内存峰值，以及前十个进程合计超过两个核的采样点。测试失败时仍会导出截图。
 
 本地可用 XcodeGen 生成 `test/native/scan-preview/project.yml`，然后对 `ScanPreview` scheme 执行无签名 `xcodebuild test`（指定可用 iOS Simulator，关闭并行测试）。未配置 `PRISM_PREVIEW_LINK` 等环境变量时，三个 live 测试会跳过；fixture 测试通过不等于真实后端充值流程通过。
 

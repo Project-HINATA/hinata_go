@@ -68,11 +68,21 @@ final class ScanScreenshots: XCTestCase {
     attach(app, name: "alert-balance")
   }
 
-  func testAllServerNotices() {
+  // Every notice in the screenshot manifest, a quarter per test. The simulator now and then starts
+  // a burst of its own background work that can stall a launch or a terminate; a short test is
+  // cheap for xcodebuild to retry (see docs/ios-ci.md), the whole list in one would not be.
+  func testAllServerNotices1() { checkServerNotices(part: 0) }
+  func testAllServerNotices2() { checkServerNotices(part: 1) }
+  func testAllServerNotices3() { checkServerNotices(part: 2) }
+  func testAllServerNotices4() { checkServerNotices(part: 3) }
+
+  private func checkServerNotices(part: Int, of parts: Int = 4) {
     let url = Bundle(for: Self.self).url(forResource: "pages", withExtension: "json")!
     let fixture = try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
     let selected = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"].map { Set($0.split(separator: ",").map(String.init)) }
-    for item in fixture["screenshots"] as! [[String: Any]] {
+    let all = fixture["screenshots"] as! [[String: Any]]
+    let size = (all.count + parts - 1) / parts
+    for item in all.dropFirst(part * size).prefix(size) {
       if let selected, !selected.contains(item["code"] as! String) { continue }
       let code = item["code"] as! String
       let app = XCUIApplication()
