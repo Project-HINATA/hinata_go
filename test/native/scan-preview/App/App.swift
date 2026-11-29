@@ -1,23 +1,38 @@
 import SwiftUI
+import notify
 
-/// The model the window shows. `scanpreview://audit?code=<code>` swaps in a fresh one for another
-/// notice of the screenshot manifest, so Screenshots.swift can go through many notices in one launch.
+/// The model the window shows. Screenshots.swift goes through many notices of the screenshot
+/// manifest in one launch: it sets the next one's index in the manifest as the state of the Darwin
+/// notification `PreviewHost.next` and posts it, and the host swaps in a fresh model and views.
+/// (`XCUIApplication.open(_:)` would relaunch the app.)
 @MainActor final class PreviewHost: ObservableObject {
+  static let next = "moe.neri.hinatago.scanpreview.next-audit"
+
   @Published private(set) var model: MachineLoginViewModel
   /// The notice being shown, also given to XCTest as the `preview-audit` element's label.
   @Published private(set) var auditCode: String?
   /// Changes with every swap, so the views (and their state) start again too.
   @Published private(set) var generation = 0
+  private var token: Int32 = NOTIFY_TOKEN_INVALID
 
   init(model: MachineLoginViewModel, auditCode: String?) {
     self.model = model
     self.auditCode = auditCode
   }
 
-  func open(_ url: URL) {
-    guard url.scheme == "scanpreview", url.host == "audit",
-          let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value
-    else { return }
+  /// Follows the notification from now on; for fixture launches only.
+  func followAudits() {
+    guard token == NOTIFY_TOKEN_INVALID else { return }
+    notify_register_dispatch(Self.next, &token, .main) { [weak self] token in
+      var index: UInt64 = 0
+      notify_get_state(token, &index)
+      MainActor.assumeIsolated { self?.show(index: Int(index)) }
+    }
+  }
+
+  private func show(index: Int) {
+    let manifest = PageFixtures.noticeScreenshots
+    guard manifest.indices.contains(index), let code = manifest[index]["code"] as? String else { return }
     model = ScanPreviewApp.fixtureModel(auditCode: code)
     auditCode = code
     generation += 1
@@ -48,7 +63,9 @@ import SwiftUI
       return
     }
     let auditCode = ProcessInfo.processInfo.arguments.first { $0.hasPrefix("audit-code=") }.map { String($0.dropFirst(11)) }
-    _host = StateObject(wrappedValue: PreviewHost(model: Self.fixtureModel(auditCode: auditCode), auditCode: auditCode))
+    let host = PreviewHost(model: Self.fixtureModel(auditCode: auditCode), auditCode: auditCode)
+    host.followAudits()
+    _host = StateObject(wrappedValue: host)
   }
 
   /// A model whose requests the fixtures answer, as the launch arguments ask and showing
@@ -182,7 +199,6 @@ import SwiftUI
             .accessibilityIdentifier("preview-audit")
             .accessibilityLabel(Text(verbatim: host.auditCode ?? ""))
         }
-        .onOpenURL { host.open($0) }
         .onChange(of: scenePhase) { _, phase in
           Task { await host.model.setSceneActive(phase == .active) }
         }

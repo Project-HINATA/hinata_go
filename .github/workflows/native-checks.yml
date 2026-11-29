@@ -49,8 +49,7 @@ jobs:
           sampler=$!
           trap 'kill $sampler 2>/dev/null; sh test/native/scan-preview/sample-load.sh --summary "$RUNNER_TEMP/scan-load.log"' EXIT
           set -o pipefail
-          # A test method that fails runs once more; a real regression fails both times.
-          xcodebuild -project test/native/scan-preview/ScanPreview.xcodeproj -scheme ScanPreview -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/scan-derived" -resultBundlePath "$RUNNER_TEMP/scan.xcresult" -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/scan-build.log"
+          xcodebuild -project test/native/scan-preview/ScanPreview.xcodeproj -scheme ScanPreview -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/scan-derived" -resultBundlePath "$RUNNER_TEMP/scan.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/scan-build.log"
       - name: Export screenshots
         if: always()
         run: |

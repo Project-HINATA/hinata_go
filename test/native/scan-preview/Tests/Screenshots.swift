@@ -1,4 +1,5 @@
 import XCTest
+import notify
 
 final class ScanScreenshots: XCTestCase {
   func testHeroBeforeIdentity() {
@@ -68,9 +69,7 @@ final class ScanScreenshots: XCTestCase {
     attach(app, name: "alert-balance")
   }
 
-  // Every notice in the screenshot manifest, a quarter per test. The simulator now and then starts
-  // a burst of its own background work that can stall a launch or a terminate; a short test is
-  // cheap for xcodebuild to retry (see docs/ios-ci.md), the whole list in one would not be.
+  // Every notice in the screenshot manifest, a quarter per test (see docs/ios-ci.md).
   func testAllServerNotices1() { checkServerNotices(part: 0) }
   func testAllServerNotices2() { checkServerNotices(part: 1) }
   func testAllServerNotices3() { checkServerNotices(part: 2) }
@@ -84,17 +83,21 @@ final class ScanScreenshots: XCTestCase {
     let size = (all.count + parts - 1) / parts
     var running: XCUIApplication?
     var previousAction: String?
-    for item in all.dropFirst(part * size).prefix(size) {
+    for (index, item) in all.enumerated().dropFirst(part * size).prefix(size) {
       if let selected, !selected.contains(item["code"] as! String) { continue }
       let code = item["code"] as! String
       let action = item["action"] as! String
-      // A launch costs XCTest several seconds; the app instead swaps in a fresh model and views
-      // for the next notice. Capturing a card polls in the background and leaves the app, so it
-      // starts (and leaves behind) a new launch.
+      // A launch costs XCTest several seconds; the running app instead swaps in a fresh model and
+      // views for the next notice (see `PreviewHost` in App.swift). Capturing a card polls in the
+      // background and leaves the app, so it starts (and leaves behind) a new launch.
       let app: XCUIApplication
       if let running, action != "capture", previousAction != "capture" {
         app = running
-        app.open(URL(string: "scanpreview://audit?code=\(code)")!)
+        var token: Int32 = 0
+        notify_register_check("moe.neri.hinatago.scanpreview.next-audit", &token)
+        notify_set_state(token, UInt64(index))
+        notify_post("moe.neri.hinatago.scanpreview.next-audit")
+        notify_cancel(token)
         let shown = app.descendants(matching: .any)["preview-audit"]
         expectation(for: NSPredicate(format: "label == %@", code), evaluatedWith: shown)
         waitForExpectations(timeout: 10)
