@@ -16,6 +16,8 @@ struct ClipPageContext {
   /// Asks before pressing a button that wants confirming.
   let confirm: (PrismPageButton) -> Void
   let press: (PrismPageButton, [String: Any]) -> Void
+  /// Presses and returns once the answer is in.
+  let pressAndWait: (PrismPageButton, [String: Any]) async -> Void
   let busy: Bool
   let pressingId: String?
   let waitingButtonId: String?
@@ -105,6 +107,7 @@ struct ClipPageFooter: View {
       let context = makeClipPageContext(page: page, form: form, model: model, sheetMode: sheetMode, noticeAboveButton: true)
       if context.inlineNotice?.presentation != "page" {
         VStack(spacing: 12) { ClipPageBlockList(blocks: footer, depth: 0, context: context) }
+          .environment(\.prismInFooter, true)
       }
     }
   }
@@ -134,6 +137,13 @@ private func makeClipPageContext(
         Task { await model.pressSheet(button, collected: collected) }
       } else {
         Task { await model.press(button, collected: collected) }
+      }
+    },
+    pressAndWait: { button, collected in
+      if sheetMode {
+        await model.pressSheet(button, collected: collected)
+      } else {
+        await model.press(button, collected: collected)
       }
     },
     busy: sheetMode ? (model.sheetBusy || model.sheetLoading) : model.pageBusy,

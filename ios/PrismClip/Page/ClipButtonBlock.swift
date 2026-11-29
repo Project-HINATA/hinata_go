@@ -5,7 +5,7 @@ struct ClipButtonBlock: View {
   let button: PrismPageButton
   let context: ClipPageContext
 
-  private static let symbols = [
+  static let symbols = [
     "coin": "centsign.circle",
     "power": "power",
     "door": "door.left.hand.open",
@@ -18,6 +18,9 @@ struct ClipButtonBlock: View {
     "warning": "exclamationmark.triangle",
     "close": "xmark",
     "arrow-right": "arrow.right",
+    "minus": "minus",
+    "trash": "trash.fill",
+    "back": "chevron.left",
   ]
 
   private var anchoredNotice: PrismNotice? {
@@ -35,7 +38,7 @@ struct ClipButtonBlock: View {
       VStack(spacing: 12) {
         if button.againLabel != nil, let code = model.pageCode { doorCode(code) }
         if context.noticeAboveButton, let inline { InlineNotice(notice: inline) }
-        control
+        if button.size == nil { control } else { smallControl }
         if !context.noticeAboveButton, let inline { InlineNotice(notice: inline) }
       }
     }
@@ -48,6 +51,47 @@ struct ClipButtonBlock: View {
       Text(verbatim: code.expiresLabel + " " + prismDisplayClock(code.expiresAt, seconds: true)).font(.caption).foregroundStyle(.secondary)
       Text(verbatim: code.hint).font(.subheadline).foregroundStyle(.secondary)
     }.frame(maxWidth: .infinity).padding(.vertical, 12)
+  }
+
+  private func tap() {
+    // The one action the client runs itself.
+    if button.action == "sheet.close" {
+      context.closeSheet?()
+    } else if button.confirm != nil {
+      context.confirm(button)
+    } else {
+      let collected = context.page.collectedPayload(for: button, values: context.values)
+      context.press(button, collected)
+    }
+  }
+
+  /// A `compact` pill or a round `icon` button. It dims only when it cannot be used, so the others
+  /// hold still while one of them is working.
+  private var smallControl: some View {
+    let waiting = context.pressingId == button.id || context.waitingButtonId == button.id
+    let usable = context.page.canSubmit(button, values: context.values)
+    let symbol = button.icon.flatMap { Self.symbols[$0] }
+    let iconOnly = button.size == "icon" && symbol != nil
+    let primary = button.style == "primary"
+    let foreground: Color = primary ? .white : (button.style == "destructive" ? .red : .primary)
+    let fill: Color = primary ? .blue : Color.primary.opacity(0.08)
+    return Button(action: tap) {
+      HStack(spacing: 6) {
+        if waiting { ProgressView().controlSize(.small).tint(foreground) }
+        else if let symbol { Image(systemName: symbol) }
+        if !iconOnly { Text(verbatim: button.label).lineLimit(1) }
+      }
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(foreground)
+      .padding(.horizontal, iconOnly ? 0 : 18)
+      .frame(minWidth: iconOnly ? 36 : nil, minHeight: iconOnly ? 36 : 44)
+      .background(fill, in: Capsule())
+      // A 36-point circle with a 44-point touch target.
+      .contentShape(Rectangle().inset(by: iconOnly ? -4 : 0))
+    }
+    .buttonStyle(ClipSmallButtonStyle(dimmed: !usable))
+    .disabled(context.busy || waiting || !usable)
+    .accessibilityLabel(Text(verbatim: button.label))
   }
 
   private var control: some View {
@@ -100,7 +144,7 @@ struct ClipButtonBlock: View {
       // A menu opened near the bottom of the screen grows upwards; the order stays the server's.
       .menuOrder(.fixed)
     } else {
-      Button(action: press) { label }
+      Button(action: tap) { label }
     }
   }
 
@@ -113,15 +157,12 @@ struct ClipButtonBlock: View {
       context.press(picked, context.page.collectedPayload(for: picked, values: context.values))
     }
   }
+}
 
-  private func press() {
-    // The one action the client runs itself.
-    if button.action == "sheet.close" {
-      context.closeSheet?()
-    } else if button.confirm != nil {
-      context.confirm(button)
-    } else {
-      context.press(button, context.page.collectedPayload(for: button, values: context.values))
-    }
+private struct ClipSmallButtonStyle: ButtonStyle {
+  let dimmed: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.opacity(dimmed ? 0.35 : configuration.isPressed ? 0.7 : 1)
   }
 }

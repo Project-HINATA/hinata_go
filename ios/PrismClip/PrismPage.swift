@@ -32,10 +32,14 @@ struct PrismPageButton: Decodable {
   let againLabel: String?
   let icon: String?
   let style: String?
+  /// `compact` is a small pill as wide as its label; `icon` is a small round button named by its label.
+  var size: String? = nil
   let enabled: Bool
   let action: String
   /// The answer shows on the button for a moment instead of under it.
   let answerOnButton: Bool?
+  /// What the action answers shows as a toast instead of beside the button.
+  var answerAsToast: Bool? = nil
   var hideDuringCapture: Bool? = nil
   var wait: Wait? = nil
   var collect: [String]? = nil
@@ -269,12 +273,46 @@ struct PrismPageSection: Decodable {
   var title: String? = nil
   var subtitle: String? = nil
   var style: String? = nil
+  /// `large` makes the title the heading of what is on screen.
+  var titleSize: String? = nil
   var blocks: [PrismPageBlock]
 }
 
 struct PrismPageRow: Decodable {
   let id: String
+  /// `trailing`: the last block hugs its content. `inline`: every block does.
+  var layout: String? = nil
+  /// An action on the whole row, out of sight until the row is swiped towards its start.
+  var swipe: PrismPageButton? = nil
   var blocks: [PrismPageBlock]
+}
+
+/// How a swiped row feels, in points towards its start: positive uncovers its action. The web client
+/// keeps the same numbers in `swipe.ts`.
+enum PrismSwipe {
+  /// What a short swipe leaves uncovered.
+  static let open: Double = 88
+  /// Pulled this far, letting go runs the action.
+  static func commit(width: Double) -> Double { max(width * 0.6, open + 80) }
+
+  /// Where the row is drawn for a finger that has pulled it `travel`. It follows the finger up to the
+  /// open position, drags behind past that, and catches up once letting go would run the action. The
+  /// other way there is nothing to uncover, so it barely gives.
+  static func offset(travel: Double, width: Double) -> (shown: Double, armed: Bool) {
+    if travel <= 0 { return (max(travel * 0.2, -14), false) }
+    if travel >= commit(width: width) { return (min(travel, width), true) }
+    return (travel <= open ? travel : open + (travel - open) * 0.5, false)
+  }
+
+  enum Outcome: Equatable { case run, open, closed }
+
+  /// What letting go does. `velocity` is points per second, towards the start. A flick never runs the action.
+  static func settle(travel: Double, velocity: Double, width: Double) -> Outcome {
+    if travel >= commit(width: width) { return .run }
+    if velocity < -400 { return .closed }
+    if velocity > 400 && travel > 16 { return .open }
+    return travel > open / 2 ? .open : .closed
+  }
 }
 
 struct PrismPageKeyValue: Decodable {
@@ -611,7 +649,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
   func contains(id target: String) -> Bool {
     switch self {
     case .section(let section): return section.id == target || section.blocks.contains { $0.contains(id: target) }
-    case .row(let row): return row.id == target || row.blocks.contains { $0.contains(id: target) }
+    case .row(let row): return row.id == target || row.swipe?.id == target || row.blocks.contains { $0.contains(id: target) }
     default: return id == target
     }
   }
@@ -696,7 +734,9 @@ struct PrismPage: Decodable {
         out.append(item)
         switch item {
         case .section(let section): visit(section.blocks, depth: depth + 1)
-        case .row(let row): visit(row.blocks, depth: depth + 1)
+        case .row(let row):
+          if let swipe = row.swipe { out.append(.button(swipe)) }
+          visit(row.blocks, depth: depth + 1)
         default: break
         }
       }

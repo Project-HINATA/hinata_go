@@ -217,6 +217,20 @@ Screenshot checks for silent notices assert the absence of an alert, rather than
 
 The main page and account sheet footers float as transparent overlays; scroll content reserves a tail for the button without an opaque safe-area background. Account drill-down uses the native NavigationStack and back gesture. Each level retains its own server page, form state and scroll view, so returning to history restores the existing list without a reload or content replacement flash. Only the active level presents notices. Native checks cover retained pages; the UI harness covers bill footer rendering and history push/back.
 
+### Row layouts and small buttons
+
+A `row` may carry `layout`. `trailing` centres the blocks vertically, lets the last one hug its content and gives the others the rest; `inline` lets every block hug its content, close together. A layout only places blocks: how each looks is its own `style`. A section with `style: "item"` is one entry's text (headline title, tight spacing), and `titleSize: "large"` draws a section's title as the screen's heading (bold title 2); the `back` button symbol is the leading chevron; a text with `style: "count"` is a semibold monospaced-digit number, centred, at least 28 points wide. Without `layout` the blocks share the width equally, as before.
+
+A `button` may carry `size`. `compact` is a pill as wide as its label; `icon` is a 36-point circle with a 44-point touch target that draws the symbol alone and uses `label` as its accessibility label (`minus` joins the symbol list). Small buttons dim only when they cannot be used, not while another action runs. `size` is only how a button looks: where its answer shows is `answerAsToast`, which turns what the action answers (other than page and field notices) into a toast. The main page footer may hold a card section, so the scroll content reserves the footer's measured height (at least 120 points). These are generic primitives; the client has no shop-specific logic. Older App Clips ignore both fields and draw full-width equal columns, so ship the updated renderer before relying on this layout.
+
+### Swiped-for row actions
+
+A `row` may carry `swipe`, a button for the whole row (such as delete) that is uncovered by swiping the row towards its start. `ClipSwipeRow` draws it from the button's own `icon`, `label` and `style`. `PrismSwipe` holds the feel, with the same numbers as the web client's `swipe.ts`: the row follows the finger for 88 points, then moves half as far as it; past the larger of 60% of the row and 168 points it catches up, taps the hand, and letting go runs the action (so it takes no `confirm`; a flick only opens). One row stays open at a time, a tap on an open row closes it, and the action is also a VoiceOver custom action. Its button is out of sight, so the server gives it `answerAsToast`.
+
+On iOS 18 and later a `UIPanGestureRecognizer` that begins only for sideways movement leaves vertical scrolling to the page. iOS 17, which the App Clip still supports, uses a SwiftUI `DragGesture` that locks to the first direction; that path compiles but has not been run on an iOS 17 device.
+
+The main page footer is laid out at the page's own width (480 points at most, 20-point margins), so a card in it lines up with the cards above. It floats over the end of the page, so a card in it casts a shadow, as on the web. The content keeps that much room under it, and the page's minimum height gives the same room back: a short page does not scroll, and a long one ends just above the footer.
+
 ## 按钮菜单（`button.menu`）与胶囊样式（`style: "capsule"`）
 
 两者互不依赖。`capsule` 是按标签宽度居中的小按钮（iOS 26 起为玻璃胶囊，之前为材质胶囊）。带 `menu` 的按钮多一个上下箭头，点开是系统 `Menu`：`menu.title` 为分组标题，每项显示 `label`、`detail`，`selected` 打勾。选中当前项不做任何事；选中其他项时用该项的 `confirm`（没有则用按钮的）弹原生确认框，确认后以 `menu.field` 带上所选值发送按钮动作。位置只看区块在页面里的顺序，客户端没有针对这类按钮的布局规则。
