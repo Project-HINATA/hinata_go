@@ -197,6 +197,7 @@ struct ClipPageBlockView: View {
     case .kv(let kv): ClipKeyValueBlock(kv: kv)
     case .banner(let banner): ClipBannerBlock(banner: banner)
     case .divider: Divider()
+    case .qr(let qr): ClipQrBlock(qr: qr)
     case .image(let image): ClipImageBlock(image: image)
     case .input(let input): ClipInputBlock(input: input, context: context)
     case .select(let select): ClipSelectBlock(select: select, context: context)

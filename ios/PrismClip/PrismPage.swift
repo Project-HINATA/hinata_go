@@ -44,6 +44,9 @@ struct PrismPageButton: Decodable {
   var wait: Wait? = nil
   var collect: [String]? = nil
   var confirm: Confirm? = nil
+  var menu: Menu? = nil
+  /// The value picked from `menu`, set by the client on the copy it confirms and sends.
+  var picked: String? = nil
   let payload: [String: PrismPageValue]?
   /// The block that must be agreed to first.
   let requires: String?
@@ -61,6 +64,32 @@ struct PrismPageButton: Decodable {
     let confirmLabel: String
     let cancelLabel: String
     var destructive: Bool? = nil
+  }
+
+  /// Pressing lists these; picking one sends the action with its value. The look is `style`.
+  struct Menu: Decodable {
+    let title: String
+    let field: String
+    var selected: String? = nil
+    let options: [Option]
+
+    struct Option: Decodable, Identifiable {
+      let value: String
+      let label: String
+      var detail: String? = nil
+      var disabled: Bool? = nil
+      /// Asked after picking this option, instead of the button's own.
+      var confirm: Confirm? = nil
+      var id: String { value }
+    }
+  }
+
+  /// This button as pressed with one of its options picked.
+  func picking(_ option: Menu.Option) -> PrismPageButton {
+    var copy = self
+    copy.picked = option.value
+    copy.confirm = option.confirm ?? confirm
+    return copy
   }
 }
 
@@ -541,6 +570,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
   case kv(PrismPageKeyValue)
   case banner(PrismPageBanner)
   case divider(id: String)
+  case qr(PrismPageQr)
   case image(PrismPageImage)
   case input(PrismPageInput)
   case select(PrismPageSelect)
@@ -589,6 +619,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
       case "kv": self = .kv(try PrismPageKeyValue(from: decoder))
       case "banner": self = .banner(try PrismPageBanner(from: decoder))
       case "divider": self = .divider(id: id)
+      case "qr": self = .qr(try PrismPageQr(from: decoder))
       case "image": self = .image(try PrismPageImage(from: decoder))
       case "input": self = .input(try PrismPageInput(from: decoder))
       case "select": self = .select(try PrismPageSelect(from: decoder))
@@ -650,6 +681,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
     case .row(let row): return row.id
     case .kv(let kv): return kv.id
     case .banner(let banner): return banner.id
+    case .qr(let qr): return qr.id
     case .image(let image): return image.id
     case .input(let input): return input.id
     case .select(let select): return select.id
@@ -778,3 +810,18 @@ struct PrismActionAnswer: Decodable {
 }
 
 typealias PrismPageActionAnswer = PrismActionAnswer
+
+/// QR codes drawn here, one at a time. With more than one, segmented buttons pick which is shown.
+struct PrismPageQr: Decodable {
+  let id: String
+  let items: [Item]
+  let caption: String?
+
+  struct Item: Decodable, Identifiable {
+    let id: String
+    let label: String
+    let value: String
+    /// `#RRGGBB`: fills the picked pill and tints the dot on the others.
+    let color: String?
+  }
+}

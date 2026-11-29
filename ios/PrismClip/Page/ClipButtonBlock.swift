@@ -11,6 +11,7 @@ struct ClipButtonBlock: View {
     "door": "door.left.hand.open",
     "plus": "plus",
     "refresh": "arrow.clockwise",
+    "game": "gamecontroller",
     "check": "checkmark",
     "lock": "lock",
     "info": "info.circle",
@@ -99,19 +100,62 @@ struct ClipButtonBlock: View {
     let off = context.busy || waiting || note != nil || !context.page.canSubmit(button, values: context.values)
     let isPrimary = button.style == "primary"
     let isDestructive = button.style == "destructive"
-    return Button(action: tap) {
-      HStack(spacing: 10) {
-        if waiting { ProgressView() }
-        else if let note { Image(systemName: noticeSymbol(note.level)) }
-        else if let symbol = button.icon.flatMap({ Self.symbols[$0] }) { Image(systemName: symbol) }
-        Text(verbatim: note?.body ?? (model.pageCode != nil ? button.againLabel : nil) ?? button.label)
+    let isCapsule = button.style == "capsule"
+    let label = HStack(spacing: isCapsule ? 8 : 10) {
+      if waiting { ProgressView() }
+      else if let note { Image(systemName: noticeSymbol(note.level)) }
+      else if let symbol = button.icon.flatMap({ Self.symbols[$0] }) { Image(systemName: symbol) }
+      Text(verbatim: note?.body ?? (model.pageCode != nil ? button.againLabel : nil) ?? button.label)
+      if button.menu != nil {
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
       }
-      // Left to the button style when it has to show being disabled, which a set colour would hide.
-      .modifier(ClipLabelTint(color: note.map { noticeColor($0.level) } ?? (isPrimary || off ? nil : (isDestructive ? Color.red : Color.primary))))
-      .frame(maxWidth: .infinity).padding(.vertical, 12)
     }
-    .clipActionStyle(primary: isPrimary, destructive: isDestructive)
-    .disabled(off)
+    // Left to the button style when it has to show being disabled, which a set colour would hide.
+    .modifier(ClipLabelTint(color: note.map { noticeColor($0.level) } ?? (isPrimary || off ? nil : (isDestructive ? Color.red : Color.primary))))
+    return Group {
+      if isCapsule {
+        pressable(label.font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 6).padding(.vertical, 4))
+          .modifier(ClipCapsuleStyle())
+          .disabled(off)
+          .frame(maxWidth: .infinity)
+      } else {
+        pressable(label.frame(maxWidth: .infinity).padding(.vertical, 12))
+          .clipActionStyle(primary: isPrimary, destructive: isDestructive)
+          .disabled(off)
+      }
+    }
+  }
+
+  /// A button with a `menu` opens the system menu; any other is pressed. Either takes either look.
+  @ViewBuilder private func pressable(_ label: some View) -> some View {
+    if let menu = button.menu {
+      Menu {
+        Section(menu.title) {
+          ForEach(menu.options) { option in
+            // A toggle is how a system menu draws the current choice with a checkmark.
+            Toggle(isOn: Binding(get: { option.value == menu.selected }, set: { _ in pick(option, in: menu) })) {
+              Text(verbatim: option.label)
+              if let detail = option.detail { Text(verbatim: detail) }
+            }
+            .disabled(option.disabled == true)
+          }
+        }
+      } label: { label }
+      // A menu opened near the bottom of the screen grows upwards; the order stays the server's.
+      .menuOrder(.fixed)
+    } else {
+      Button(action: tap) { label }
+    }
+  }
+
+  private func pick(_ option: PrismPageButton.Menu.Option, in menu: PrismPageButton.Menu) {
+    guard option.value != menu.selected else { return }
+    let picked = button.picking(option)
+    if picked.confirm != nil {
+      context.confirm(picked)
+    } else {
+      context.press(picked, context.page.collectedPayload(for: picked, values: context.values))
+    }
   }
 }
 

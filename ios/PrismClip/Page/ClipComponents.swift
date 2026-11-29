@@ -77,6 +77,19 @@ struct ClipActionModifier: ViewModifier {
   }
 }
 
+/// `style: "capsule"`: a small button sized to its label.
+struct ClipCapsuleStyle: ViewModifier {
+  @ViewBuilder func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.buttonStyle(.glass).buttonBorderShape(.capsule)
+    } else {
+      content.padding(.horizontal, 12).padding(.vertical, 8)
+        .background(.regularMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+    }
+  }
+}
+
 /// Fallback used below iOS 26, where glass button styles are unavailable.
 struct ClipActionStyle: ButtonStyle {
   var primary = false

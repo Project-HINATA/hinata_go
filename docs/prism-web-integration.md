@@ -230,3 +230,7 @@ A `row` may carry `swipe`, a button for the whole row (such as delete) that is u
 On iOS 18 and later a `UIPanGestureRecognizer` that begins only for sideways movement leaves vertical scrolling to the page. iOS 17, which the App Clip still supports, uses a SwiftUI `DragGesture` that locks to the first direction; that path compiles but has not been run on an iOS 17 device.
 
 The main page footer is laid out at the page's own width (480 points at most, 20-point margins), so a card in it lines up with the cards above. It floats over the end of the page, so a card in it casts a shadow, as on the web. The content keeps that much room under it, and the page's minimum height gives the same room back: a short page does not scroll, and a long one ends just above the footer.
+
+## 按钮菜单（`button.menu`）与胶囊样式（`style: "capsule"`）
+
+两者互不依赖。`capsule` 是按标签宽度居中的小按钮（iOS 26 起为玻璃胶囊，之前为材质胶囊）。带 `menu` 的按钮多一个上下箭头，点开是系统 `Menu`：`menu.title` 为分组标题，每项显示 `label`、`detail`，`selected` 打勾。选中当前项不做任何事；选中其他项时用该项的 `confirm`（没有则用按钮的）弹原生确认框，确认后以 `menu.field` 带上所选值发送按钮动作。位置只看区块在页面里的顺序，客户端没有针对这类按钮的布局规则。
