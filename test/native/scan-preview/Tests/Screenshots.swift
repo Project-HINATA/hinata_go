@@ -50,7 +50,7 @@ final class ScanScreenshots: XCTestCase {
         XCTAssertFalse(app.buttons.containing(.staticText, identifier: body).firstMatch.isEnabled)
       }
       if code == "DOOR_CODE_FAILED" {
-        XCTAssertLessThan(app.staticTexts[body].frame.minY, app.frame.height * 0.15)
+        XCTAssertLessThan(app.descendants(matching: .any)["page-toast"].firstMatch.frame.minY, app.frame.height * 0.15)
       }
       attach(app, name: name)
       if code == "DEVICE_UNAVAILABLE" || code == "REDEEM_CODE_NOT_FOUND" {
@@ -118,7 +118,7 @@ final class ScanScreenshots: XCTestCase {
         if code == "TICKET_EXPIRED" {
           XCTAssertTrue(app.staticTexts["本次会话已失效"].waitForExistence(timeout: 10), code)
         } else {
-          if let body = item["body"] as? String, !body.isEmpty {
+          if item["display"] as? String != "none", let body = item["body"] as? String, !body.isEmpty {
             XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", body)).firstMatch.waitForExistence(timeout: 10), code)
           }
           XCTAssertEqual(app.alerts.firstMatch.exists, item["display"] as? String == "dialog", code)
