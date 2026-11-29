@@ -55,3 +55,8 @@ schemes:
         ScanPreview: all
     test:
       targets: [ScanPreviewTests]
+      # The tests attach the screenshots they mean to keep. Xcode's own capture (a recording of
+      # the whole test plus a screenshot per step, kept until the test method ends) grew with every
+      # launch of `testAllServerNotices` until the simulator could no longer terminate the app.
+      captureScreenshotsAutomatically: false
+      preferredScreenCaptureFormat: screenshots

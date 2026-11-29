@@ -23,6 +23,10 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 
 Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
 
+`ScanPreview` scheme 关闭 Xcode 自带的屏幕采集（`captureScreenshotsAutomatically: false`，即 `systemAttachmentLifetime = keepNever`）；需要保留的截图由测试自行附加。默认设置会对整个测试方法录屏、并为每一步截图，测试成功后才丢弃，但在方法结束前一直保留。`testAllServerNotices` 在一个方法内对约 90 个通知逐一启动和终止 App，持续 15–23 分钟。2026-11-29 起 CI 多次在该方法进行到 600–1000 秒时失败：此前各步耗时平稳，随后快照与终止在约一分钟内变慢，最终 `Failed to terminate` 或 `does not have a process ID`；失败时所处的通知各不相同，后续测试方法均恢复正常。本机同期也出现 `ScanPreviewTests-Runner` 与 `DTServiceHub` 各增至约 21 GB 的情况。以上现象与采集数据在方法内累积相符，但尚未经内存数据证实。
+
+Simulator job 在测试期间每 20 秒记录一次可用内存、swap 和占用最多的进程（`test/native/scan-preview/sample-memory.sh`）。记录写入 artifact 中的 `scan-memory.log`，各进程的峰值打印在该步骤日志末尾。测试失败时仍会导出截图。
+
 本地可用 XcodeGen 生成 `test/native/scan-preview/project.yml`，然后对 `ScanPreview` scheme 执行无签名 `xcodebuild test`（指定可用 iOS Simulator，关闭并行测试）。未配置 `PRISM_PREVIEW_LINK` 等环境变量时，三个 live 测试会跳过；fixture 测试通过不等于真实后端充值流程通过。
 
 2026-11-29 在 Intel Mac、Xcode 26.3、iPhone 17 / iOS 26.3 上验证：完整 `ScanPreview` suite 为 14 项，3 项 live 测试按配置跳过，0 失败，`TEST SUCCEEDED`；用例执行约 16 分钟，测试会话约 21 分钟。此结果验证本地 fixture 回归，不代表 Xcode 27.1 CI 已重跑通过。

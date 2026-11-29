@@ -33,9 +33,18 @@ jobs:
   simulator:
     runs-on: xcode-27
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # TEMPORARY comparison: `xcode-default` drops the scheme's capture settings to show what
+        # Xcode's own capture costs. Remove it once the memory logs have been compared.
+        capture: [off, xcode-default]
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
+      - name: Use Xcode's own screen capture (comparison only)
+        if: matrix.capture == 'xcode-default'
+        run: sed -i '' -e '/captureScreenshotsAutomatically:/d' -e '/preferredScreenCaptureFormat:/d' test/native/scan-preview/project.yml
       - name: Compile native view and capture scan screenshots
         shell: bash
         run: |
@@ -43,16 +52,25 @@ jobs:
           simulator=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone") and d["isAvailable"]))')
           xcrun simctl boot "$simulator" || true
           xcrun simctl bootstatus "$simulator" -b
+          # Every 20 s: free memory, swap and the largest processes, so a stalled run shows what grew.
+          sh test/native/scan-preview/sample-memory.sh > "$RUNNER_TEMP/scan-memory.log" 2>&1 &
+          sampler=$!
+          trap 'kill $sampler 2>/dev/null; sh test/native/scan-preview/sample-memory.sh --summary "$RUNNER_TEMP/scan-memory.log"' EXIT
           set -o pipefail
           xcodebuild -project test/native/scan-preview/ScanPreview.xcodeproj -scheme ScanPreview -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/scan-derived" -resultBundlePath "$RUNNER_TEMP/scan.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/scan-build.log"
+      - name: Export screenshots
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/scan.xcresult" ] || exit 0
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/scan.xcresult" --output-path "$RUNNER_TEMP/scan-screenshots"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-scan-preview
+          name: native-scan-preview-${{ matrix.capture }}
           path: |
             ${{ runner.temp }}/scan-screenshots
             ${{ runner.temp }}/scan-build.log
+            ${{ runner.temp }}/scan-memory.log
   flutter:
     runs-on: ubuntu-latest
     timeout-minutes: 20
