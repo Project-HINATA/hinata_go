@@ -7474,19 +7474,30 @@
           ]
         },
         {
-          "kind": "copy",
-          "id": "payment-instructions",
-          "text": "请向店家收款账户转账 50 元，备注玩家昵称，并上传转账截图。",
-          "title": "收款说明",
-          "copyLabel": "复制",
-          "copiedLabel": "已复制"
+          "kind": "qr",
+          "id": "payment-qr:p50",
+          "items": [
+            {
+              "id": "code-0",
+              "label": "微信",
+              "value": "wxp://f2f0example",
+              "color": "#07c160"
+            },
+            {
+              "id": "code-1",
+              "label": "支付宝",
+              "value": "https://qr.alipay.com/example",
+              "color": "#1677ff"
+            }
+          ],
+          "caption": "截图保存收款码，扫码付款后上传支付详情"
         },
         {
           "kind": "upload",
           "id": "proof:p50",
           "name": "proof",
           "label": "上传转账凭证",
-          "hint": "PNG / JPEG / WebP · ≤ 1 MB",
+          "hint": "需含金额、完整订单号和支付时间",
           "required": true,
           "maxBytes": 1048576,
           "previewLabel": "转账凭证预览",
@@ -7495,7 +7506,7 @@
           "closeLabel": "关闭",
           "errors": {
             "unsupported": "仅支持 PNG、JPEG 或 WebP 格式图片",
-            "tooLarge": "图片不能超过 1 MB",
+            "tooLarge": "图片过大，无法压缩上传，请换一张截图",
             "unreadable": "读取图片失败，请重新选择"
           }
         }
@@ -8811,6 +8822,38 @@
       "body": "",
       "actions": []
     },
+    "PAYMENT_PROOF_INCOMPLETE": {
+      "code": "PAYMENT_PROOF_INCOMPLETE",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "请重新上传凭证",
+      "body": "请上传清晰完整的支付详情截图，需同时显示完整订单号、支付日期和时间；配置了收款方校验时也需显示收款方",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
+    "INVALID_PAYMENT_PROOF": {
+      "code": "INVALID_PAYMENT_PROOF",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "凭证审核未通过",
+      "body": "请联系店铺 staff",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "知道了"
+        }
+      ]
+    },
     "LOCATION_REQUIRED": {
       "code": "LOCATION_REQUIRED",
       "level": "error",
@@ -9682,6 +9725,38 @@
       "body": "",
       "actions": []
     },
+    "PAYMENT_PROOF_INCOMPLETE": {
+      "code": "PAYMENT_PROOF_INCOMPLETE",
+      "level": "info",
+      "durationMs": null,
+      "controlDurationMs": 4000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "Please upload another receipt",
+      "body": "Upload a clear, complete payment details screenshot showing the full order number, payment date and time, and recipient when required.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
+    "INVALID_PAYMENT_PROOF": {
+      "code": "INVALID_PAYMENT_PROOF",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "dialog",
+      "flow": "none",
+      "title": "Receipt verification failed",
+      "body": "Please contact the shop staff.",
+      "actions": [
+        {
+          "kind": "dismiss",
+          "label": "OK"
+        }
+      ]
+    },
     "LOCATION_REQUIRED": {
       "code": "LOCATION_REQUIRED",
       "level": "error",
@@ -10507,6 +10582,28 @@
       ]
     },
     {
+      "code": "PAYMENT_PROOF_INCOMPLETE",
+      "body": "请上传清晰完整的支付详情截图，需同时显示完整订单号、支付日期和时间；配置了收款方校验时也需显示收款方",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "PAYMENT_PROOF_INCOMPLETE"
+      ]
+    },
+    {
+      "code": "INVALID_PAYMENT_PROOF",
+      "body": "请联系店铺 staff",
+      "display": "dialog",
+      "presentation": "flow",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "INVALID_PAYMENT_PROOF"
+      ]
+    },
+    {
       "code": "LOCATION_REQUIRED",
       "body": "此操作需要获取当前位置，请允许定位",
       "display": "dialog",
@@ -11114,7 +11211,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-28T15:38:57.515Z",
+    "expiresAt": "2026-11-29T17:41:13.362Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",

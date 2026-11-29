@@ -503,6 +503,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
   case kv(PrismPageKeyValue)
   case banner(PrismPageBanner)
   case divider(id: String)
+  case qr(PrismPageQr)
   case image(PrismPageImage)
   case input(PrismPageInput)
   case select(PrismPageSelect)
@@ -551,6 +552,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
       case "kv": self = .kv(try PrismPageKeyValue(from: decoder))
       case "banner": self = .banner(try PrismPageBanner(from: decoder))
       case "divider": self = .divider(id: id)
+      case "qr": self = .qr(try PrismPageQr(from: decoder))
       case "image": self = .image(try PrismPageImage(from: decoder))
       case "input": self = .input(try PrismPageInput(from: decoder))
       case "select": self = .select(try PrismPageSelect(from: decoder))
@@ -612,6 +614,7 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
     case .row(let row): return row.id
     case .kv(let kv): return kv.id
     case .banner(let banner): return banner.id
+    case .qr(let qr): return qr.id
     case .image(let image): return image.id
     case .input(let input): return input.id
     case .select(let select): return select.id
@@ -738,3 +741,18 @@ struct PrismActionAnswer: Decodable {
 }
 
 typealias PrismPageActionAnswer = PrismActionAnswer
+
+/// QR codes drawn here, one at a time. With more than one, segmented buttons pick which is shown.
+struct PrismPageQr: Decodable {
+  let id: String
+  let items: [Item]
+  let caption: String?
+
+  struct Item: Decodable, Identifiable {
+    let id: String
+    let label: String
+    let value: String
+    /// `#RRGGBB`: fills the picked pill and tints the dot on the others.
+    let color: String?
+  }
+}

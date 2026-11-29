@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage
 
 struct ClipTextBlock: View {
   let text: String
@@ -325,5 +326,130 @@ struct ClipLinksBlock: View {
       }
     }
     .padding(.top, 8)
+  }
+}
+
+/// One code at a time. Which one is shown stays here: picking reads nothing and leaves the form alone.
+struct ClipQrBlock: View {
+  let qr: PrismPageQr
+  @State private var picked: String?
+
+  private static let renderer = CIContext()
+  private static let codeSide: CGFloat = 176
+
+  private var shown: PrismPageQr.Item? { qr.items.first { $0.id == picked } ?? qr.items.first }
+
+  private static func bitmap(_ value: String) -> UIImage? {
+    guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+    filter.setValue(Data(value.utf8), forKey: "inputMessage")
+    filter.setValue("M", forKey: "inputCorrectionLevel")
+    guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
+          let image = renderer.createCGImage(output, from: output.extent) else { return nil }
+    return UIImage(cgImage: image)
+  }
+
+  var body: some View {
+    if let shown {
+      VStack(spacing: 14) {
+        if qr.items.count == 1 {
+          Text(verbatim: shown.label).font(.subheadline.weight(.semibold))
+        }
+        // A code is square: the choices stack in the room beside it, no taller than it, and scroll past that.
+        HStack(spacing: 12) {
+          if qr.items.count > 1 {
+            ClipQrChoices(items: qr.items, selected: shown.id, height: Self.codeSide + 20) { picked = $0 }
+              .frame(maxWidth: 144)
+              // As tall as the code card beside it: the code and its padding.
+              .frame(height: Self.codeSide + 20)
+          }
+          if let image = Self.bitmap(shown.value) {
+            // A code is read dark on light, in either appearance.
+            Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
+              .frame(width: Self.codeSide, height: Self.codeSide)
+              .padding(10)
+              .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+              .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+              .accessibilityLabel(Text(verbatim: shown.label))
+          }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        if let caption = qr.caption {
+          Text(verbatim: caption).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+      }
+      .frame(maxWidth: .infinity)
+    }
+  }
+}
+
+/// The choices between receiving codes: pills stacked in a column, the picked one filled with its own
+/// colour. They scroll when more of them than the column's height holds.
+private struct ClipQrChoices: View {
+  let items: [PrismPageQr.Item]
+  let selected: String
+  /// The column's height: a few pills centre in it, more of them scroll.
+  let height: CGFloat
+  let choose: (String) -> Void
+
+  private static let fallback = Color(red: 0.39, green: 0.39, blue: 0.4)
+  private static let fade: CGFloat = 26
+
+  /// Where the pills are inside the column, to tell which edge has more behind it.
+  @State private var content = CGRect.zero
+  private var moreAbove: Bool { content.minY < -1 }
+  private var moreBelow: Bool { content.maxY > height + 1 }
+
+  private static func tint(_ hex: String?) -> Color {
+    guard let hex, hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else { return fallback }
+    return Color(red: Double(value >> 16 & 255) / 255, green: Double(value >> 8 & 255) / 255, blue: Double(value & 255) / 255)
+  }
+
+  var body: some View {
+    ScrollViewReader { reader in
+      ScrollView(.vertical, showsIndicators: false) {
+        VStack(spacing: 6) {
+          ForEach(items) { item in pill(item).id(item.id) }
+        }
+        .frame(maxWidth: .infinity, minHeight: height - 4)
+        // Room for the outline, which the scroll view would cut.
+        .padding(2)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("qr-choices")) } action: { content = $0 }
+      }
+      .coordinateSpace(name: "qr-choices")
+      // An edge with more behind it fades out, so the cut-off pill reads as scrolling rather than clipped.
+      .mask(
+        LinearGradient(stops: [
+          .init(color: moreAbove ? .clear : .black, location: 0),
+          .init(color: .black, location: moreAbove ? Self.fade / height : 0),
+          .init(color: .black, location: moreBelow ? 1 - Self.fade / height : 1),
+          .init(color: moreBelow ? .clear : .black, location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+        .animation(.easeOut(duration: 0.2), value: moreAbove)
+        .animation(.easeOut(duration: 0.2), value: moreBelow))
+      .scrollBounceBehavior(.basedOnSize)
+      .onChange(of: selected) { withAnimation(.snappy) { reader.scrollTo(selected) } }
+    }
+    .animation(.snappy, value: selected)
+    .sensoryFeedback(.selection, trigger: selected)
+  }
+
+  private func pill(_ item: PrismPageQr.Item) -> some View {
+    let on = item.id == selected
+    let tint = Self.tint(item.color)
+    return Button {
+      if !on { choose(item.id) }
+    } label: {
+      HStack(spacing: 6) {
+        Circle().fill(on ? Color.white : tint).frame(width: 7, height: 7)
+        Text(verbatim: item.label).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+      }
+      .frame(maxWidth: .infinity, minHeight: 40)
+      .foregroundStyle(on ? Color.white : Color.primary)
+      .background(on ? tint : Color.clear, in: Capsule())
+      .overlay(Capsule().strokeBorder(Color.primary.opacity(on ? 0 : 0.15)))
+      .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(on ? .isSelected : [])
   }
 }

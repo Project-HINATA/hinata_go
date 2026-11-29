@@ -299,7 +299,8 @@ enum ClipPicture {
     // A HEIC photo, or a screenshot of several megabytes, is re-encoded rather than refused.
     guard let image = UIImage(data: data) else { return .failure(.unreadable) }
     let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
-    for (edge, quality) in [(2400.0, 0.85), (1800.0, 0.82), (1400.0, 0.78), (1000.0, 0.72)] {
+    // The first step keeps a phone screenshot at its own size: small print such as an order number stays sharp.
+    for (edge, quality) in [(3200.0, 0.9), (2400.0, 0.85), (1800.0, 0.82), (1400.0, 0.78), (1000.0, 0.72)] {
       let ratio = min(1, edge / max(pixels.width, pixels.height))
       let size = CGSize(width: max(1, (pixels.width * ratio).rounded()), height: max(1, (pixels.height * ratio).rounded()))
       let format = UIGraphicsImageRendererFormat()
