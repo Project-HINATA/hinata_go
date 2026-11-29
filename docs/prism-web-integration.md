@@ -216,3 +216,7 @@ Automatic retries retain the loading indicator without an extra slow-network/ret
 Screenshot checks for silent notices assert the absence of an alert, rather than searching the accessibility tree for an empty message.
 
 The main page and account sheet footers float as transparent overlays; scroll content reserves a tail for the button without an opaque safe-area background. Account drill-down uses the native NavigationStack and back gesture. Each level retains its own server page, form state and scroll view, so returning to history restores the existing list without a reload or content replacement flash. Only the active level presents notices. Native checks cover retained pages; the UI harness covers bill footer rendering and history push/back.
+
+## 按钮菜单（`button.menu`）与胶囊样式（`style: "capsule"`）
+
+两者互不依赖。`capsule` 是按标签宽度居中的小按钮（iOS 26 起为玻璃胶囊，之前为材质胶囊）。带 `menu` 的按钮多一个上下箭头，点开是系统 `Menu`：`menu.title` 为分组标题，每项显示 `label`、`detail`，`selected` 打勾。选中当前项不做任何事；选中其他项时用该项的 `confirm`（没有则用按钮的）弹原生确认框，确认后以 `menu.field` 带上所选值发送按钮动作。位置只看区块在页面里的顺序，客户端没有针对这类按钮的布局规则。
