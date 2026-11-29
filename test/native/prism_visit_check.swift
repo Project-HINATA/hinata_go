@@ -515,7 +515,7 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
       blocks.flatMap { block -> [String] in
         let kind = block["kind"] as! String
         let name = kind == "text" && block["style"] as? String == "status" ? "status" : kind
-        return [name] + kinds((block["blocks"] as? [[String: Any]]) ?? [])
+        return [name] + kinds((block["swipe"] as? [String: Any]).map { [$0] } ?? []) + kinds((block["blocks"] as? [[String: Any]]) ?? [])
       }
     }
     func name(of block: PrismPageBlock) -> String { String(describing: Mirror(reflecting: block).children.first?.label ?? "\(block)") }
@@ -581,6 +581,25 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     } else {
       preconditionFailure("wallet fixture must decode as kv")
     }
+
+    // A cart row's delete is a button the page can find, though it is only drawn by swiping.
+    let decodedCart = try decodePage(PageFixtures.page("shopCart"))
+    let swipe = decodedCart.button(id: "swipe-water")
+    precondition(swipe?.action == "shop.cart.remove" && swipe?.icon == "trash" && swipe?.style == "destructive")
+    precondition(decodedCart.button(id: "shop-back")?.icon == "back")
+    precondition(decodedCart.allBlocks().contains { if case .section(let section) = $0 { return section.titleSize == "large" }; return false })
+    precondition(swipe?.answerAsToast == true && decodedCart.button(id: "checkout-cart")?.answerAsToast == nil)
+    precondition(decodedCart.buttonIds.contains("swipe-water"))
+    // A swiped row follows the finger, resists past the open position, and catches up once letting go would run it.
+    let commit = PrismSwipe.commit(width: 360)
+    precondition(PrismSwipe.offset(travel: 40, width: 360) == (40, false))
+    precondition(PrismSwipe.offset(travel: PrismSwipe.open + 60, width: 360) == (PrismSwipe.open + 30, false))
+    precondition(PrismSwipe.offset(travel: commit, width: 360) == (commit, true))
+    precondition(PrismSwipe.offset(travel: -500, width: 360) == (-14, false))
+    precondition(PrismSwipe.settle(travel: 30, velocity: 0, width: 360) == .closed)
+    precondition(PrismSwipe.settle(travel: 60, velocity: 0, width: 360) == .open)
+    precondition(PrismSwipe.settle(travel: 150, velocity: 3000, width: 360) == .open)
+    precondition(PrismSwipe.settle(travel: commit, velocity: 0, width: 360) == .run)
 
     // The recharge sheet is made of preset blocks; a product's receipt field must work as a form field.
     let decodedStore = try decodePage(PageFixtures.shopPage("rechargeStore"))

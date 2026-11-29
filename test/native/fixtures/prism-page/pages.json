@@ -177,6 +177,253 @@
         }
       ]
     },
+    "shop": {
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "Device",
+      "publicId": "device",
+      "footer": [],
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "billingActive": false,
+      "offerPasskeySetup": true,
+      "accountMenu": {
+        "tabs": [],
+        "logoutLabel": "退出登录"
+      },
+      "blocks": [
+        {
+          "kind": "section",
+          "id": "shop-catalog",
+          "style": "card",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "product-water",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "summary-water",
+                  "style": "item",
+                  "title": "水",
+                  "subtitle": "1 ticket",
+                  "blocks": []
+                },
+                {
+                  "kind": "row",
+                  "id": "quantity-water",
+                  "blocks": [
+                    {
+                      "kind": "button",
+                      "id": "add-water",
+                      "label": "添加 水",
+                      "action": "shop.cart.add",
+                      "icon": "plus",
+                      "size": "icon",
+                      "style": "primary",
+                      "enabled": true,
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "water"
+                      },
+                      "needsLocation": false
+                    }
+                  ],
+                  "layout": "inline"
+                }
+              ],
+              "layout": "trailing"
+            },
+            {
+              "kind": "divider",
+              "id": "divider-coupon"
+            },
+            {
+              "kind": "row",
+              "id": "product-coupon",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "summary-coupon",
+                  "style": "item",
+                  "title": "券",
+                  "subtitle": "2 balance",
+                  "blocks": []
+                },
+                {
+                  "kind": "row",
+                  "id": "quantity-coupon",
+                  "blocks": [
+                    {
+                      "kind": "button",
+                      "id": "add-coupon",
+                      "label": "添加 券",
+                      "action": "shop.cart.add",
+                      "icon": "plus",
+                      "size": "icon",
+                      "style": "primary",
+                      "enabled": true,
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "coupon"
+                      },
+                      "needsLocation": false
+                    }
+                  ],
+                  "layout": "inline"
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        }
+      ]
+    },
     "empty": {
       "shop": "Store",
       "shopCode": "store",
@@ -3707,6 +3954,1199 @@
           "style": "status",
           "icon": "empty",
           "level": "muted"
+        }
+      ]
+    },
+    "shopPicked": {
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "Device",
+      "publicId": "device",
+      "footer": [
+        {
+          "kind": "section",
+          "id": "shop-cart-bar",
+          "style": "card",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "shop-cart-bar-row",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "shop-cart-total",
+                  "style": "item",
+                  "title": "2 ticket + 2 balance",
+                  "subtitle": "已选 3 件",
+                  "blocks": []
+                },
+                {
+                  "kind": "button",
+                  "id": "view-cart",
+                  "label": "去结算",
+                  "action": "shop.cart",
+                  "style": "primary",
+                  "size": "compact",
+                  "answerAsToast": true,
+                  "enabled": true,
+                  "needsLocation": false
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        }
+      ],
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "billingActive": false,
+      "offerPasskeySetup": true,
+      "accountMenu": {
+        "tabs": [],
+        "logoutLabel": "退出登录"
+      },
+      "blocks": [
+        {
+          "kind": "section",
+          "id": "shop-catalog",
+          "style": "card",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "product-water",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "summary-water",
+                  "style": "item",
+                  "title": "水",
+                  "subtitle": "1 ticket",
+                  "blocks": []
+                },
+                {
+                  "kind": "row",
+                  "id": "quantity-water",
+                  "blocks": [
+                    {
+                      "kind": "button",
+                      "id": "remove-water",
+                      "label": "减少 水",
+                      "action": "shop.cart.remove",
+                      "icon": "minus",
+                      "size": "icon",
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "water"
+                      },
+                      "enabled": true,
+                      "needsLocation": false
+                    },
+                    {
+                      "kind": "text",
+                      "id": "count-water",
+                      "text": "2",
+                      "style": "count"
+                    },
+                    {
+                      "kind": "button",
+                      "id": "add-water",
+                      "label": "添加 水",
+                      "action": "shop.cart.add",
+                      "icon": "plus",
+                      "size": "icon",
+                      "style": "primary",
+                      "enabled": true,
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "water"
+                      },
+                      "needsLocation": false
+                    }
+                  ],
+                  "layout": "inline"
+                }
+              ],
+              "layout": "trailing"
+            },
+            {
+              "kind": "divider",
+              "id": "divider-coupon"
+            },
+            {
+              "kind": "row",
+              "id": "product-coupon",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "summary-coupon",
+                  "style": "item",
+                  "title": "券",
+                  "subtitle": "2 balance",
+                  "blocks": []
+                },
+                {
+                  "kind": "row",
+                  "id": "quantity-coupon",
+                  "blocks": [
+                    {
+                      "kind": "button",
+                      "id": "remove-coupon",
+                      "label": "减少 券",
+                      "action": "shop.cart.remove",
+                      "icon": "minus",
+                      "size": "icon",
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "coupon"
+                      },
+                      "enabled": true,
+                      "needsLocation": false
+                    },
+                    {
+                      "kind": "text",
+                      "id": "count-coupon",
+                      "text": "1",
+                      "style": "count"
+                    },
+                    {
+                      "kind": "button",
+                      "id": "add-coupon",
+                      "label": "添加 券",
+                      "action": "shop.cart.add",
+                      "icon": "plus",
+                      "size": "icon",
+                      "style": "primary",
+                      "enabled": true,
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "coupon"
+                      },
+                      "needsLocation": false
+                    }
+                  ],
+                  "layout": "inline"
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        }
+      ]
+    },
+    "shopCart": {
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "Device",
+      "publicId": "device",
+      "footer": [
+        {
+          "kind": "section",
+          "id": "shop-checkout-bar",
+          "style": "card",
+          "title": "2 ticket + 2 balance",
+          "subtitle": "合计 · 共 3 件",
+          "blocks": [
+            {
+              "kind": "button",
+              "id": "checkout-cart",
+              "label": "确认兑换",
+              "action": "shop.checkout",
+              "style": "primary",
+              "enabled": true,
+              "needsLocation": false,
+              "payload": {
+                "quote": "fixture-quote"
+              },
+              "confirm": {
+                "title": "确认兑换这份订单？",
+                "body": "将从背包扣除 2 ticket + 2 balance。",
+                "confirmLabel": "确认兑换",
+                "cancelLabel": "再想想"
+              }
+            }
+          ]
+        }
+      ],
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "billingActive": false,
+      "offerPasskeySetup": true,
+      "accountMenu": {
+        "tabs": [],
+        "logoutLabel": "退出登录"
+      },
+      "blocks": [
+        {
+          "kind": "section",
+          "id": "shop-cart-screen",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "shop-cart-nav",
+              "blocks": [
+                {
+                  "kind": "button",
+                  "id": "shop-back",
+                  "label": "继续选购",
+                  "action": "shop.catalog",
+                  "size": "compact",
+                  "icon": "back",
+                  "answerAsToast": true,
+                  "enabled": true,
+                  "needsLocation": false
+                }
+              ],
+              "layout": "inline"
+            },
+            {
+              "kind": "section",
+              "id": "shop-basket",
+              "style": "card",
+              "title": "购物车",
+              "titleSize": "large",
+              "blocks": [
+                {
+                  "kind": "row",
+                  "id": "cart-row-water",
+                  "blocks": [
+                    {
+                      "kind": "section",
+                      "id": "cart-summary-water",
+                      "style": "item",
+                      "title": "水",
+                      "subtitle": "1 ticket",
+                      "blocks": []
+                    },
+                    {
+                      "kind": "row",
+                      "id": "quantity-water",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "remove-water",
+                          "label": "减少 水",
+                          "action": "shop.cart.remove",
+                          "icon": "minus",
+                          "size": "icon",
+                          "answerAsToast": true,
+                          "payload": {
+                            "productId": "water"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        },
+                        {
+                          "kind": "text",
+                          "id": "count-water",
+                          "text": "2",
+                          "style": "count"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "add-water",
+                          "label": "添加 水",
+                          "action": "shop.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "productId": "water"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ],
+                  "layout": "trailing",
+                  "swipe": {
+                    "kind": "button",
+                    "id": "swipe-water",
+                    "label": "删除",
+                    "action": "shop.cart.remove",
+                    "icon": "trash",
+                    "style": "destructive",
+                    "payload": {
+                      "productId": "water",
+                      "all": true
+                    },
+                    "enabled": true,
+                    "needsLocation": false,
+                    "answerAsToast": true
+                  }
+                },
+                {
+                  "kind": "divider",
+                  "id": "cart-divider-coupon"
+                },
+                {
+                  "kind": "row",
+                  "id": "cart-row-coupon",
+                  "blocks": [
+                    {
+                      "kind": "section",
+                      "id": "cart-summary-coupon",
+                      "style": "item",
+                      "title": "券",
+                      "subtitle": "2 balance",
+                      "blocks": []
+                    },
+                    {
+                      "kind": "row",
+                      "id": "quantity-coupon",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "remove-coupon",
+                          "label": "减少 券",
+                          "action": "shop.cart.remove",
+                          "icon": "minus",
+                          "size": "icon",
+                          "answerAsToast": true,
+                          "payload": {
+                            "productId": "coupon"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        },
+                        {
+                          "kind": "text",
+                          "id": "count-coupon",
+                          "text": "1",
+                          "style": "count"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "add-coupon",
+                          "label": "添加 券",
+                          "action": "shop.cart.add",
+                          "icon": "plus",
+                          "size": "icon",
+                          "style": "primary",
+                          "enabled": true,
+                          "answerAsToast": true,
+                          "payload": {
+                            "productId": "coupon"
+                          },
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    }
+                  ],
+                  "layout": "trailing",
+                  "swipe": {
+                    "kind": "button",
+                    "id": "swipe-coupon",
+                    "label": "删除",
+                    "action": "shop.cart.remove",
+                    "icon": "trash",
+                    "style": "destructive",
+                    "payload": {
+                      "productId": "coupon",
+                      "all": true
+                    },
+                    "enabled": true,
+                    "needsLocation": false,
+                    "answerAsToast": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "shopCartGone": {
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "Device",
+      "publicId": "device",
+      "footer": [
+        {
+          "kind": "section",
+          "id": "shop-checkout-bar",
+          "style": "card",
+          "title": "购物车",
+          "subtitle": "合计 · 共 1 件",
+          "blocks": [
+            {
+              "kind": "button",
+              "id": "checkout-cart",
+              "label": "确认兑换",
+              "action": "shop.checkout",
+              "style": "primary",
+              "enabled": false,
+              "needsLocation": false,
+              "payload": {},
+              "confirm": {
+                "title": "确认兑换这份订单？",
+                "body": "将从背包扣除 。",
+                "confirmLabel": "确认兑换",
+                "cancelLabel": "再想想"
+              }
+            }
+          ]
+        }
+      ],
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "billingActive": false,
+      "offerPasskeySetup": true,
+      "accountMenu": {
+        "tabs": [],
+        "logoutLabel": "退出登录"
+      },
+      "blocks": [
+        {
+          "kind": "section",
+          "id": "shop-cart-screen",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "shop-cart-nav",
+              "blocks": [
+                {
+                  "kind": "button",
+                  "id": "shop-back",
+                  "label": "继续选购",
+                  "action": "shop.catalog",
+                  "size": "compact",
+                  "icon": "back",
+                  "answerAsToast": true,
+                  "enabled": true,
+                  "needsLocation": false
+                }
+              ],
+              "layout": "inline"
+            },
+            {
+              "kind": "section",
+              "id": "shop-basket",
+              "style": "card",
+              "title": "购物车",
+              "titleSize": "large",
+              "blocks": [
+                {
+                  "kind": "row",
+                  "id": "cart-row-gone",
+                  "blocks": [
+                    {
+                      "kind": "section",
+                      "id": "cart-summary-gone",
+                      "style": "item",
+                      "title": "已下架商品",
+                      "subtitle": "移除后才能兑换",
+                      "blocks": []
+                    },
+                    {
+                      "kind": "button",
+                      "id": "drop-gone",
+                      "label": "移除",
+                      "action": "shop.cart.remove",
+                      "size": "compact",
+                      "answerAsToast": true,
+                      "payload": {
+                        "productId": "gone",
+                        "all": true
+                      },
+                      "enabled": true,
+                      "needsLocation": false
+                    }
+                  ],
+                  "layout": "trailing",
+                  "swipe": {
+                    "kind": "button",
+                    "id": "swipe-gone",
+                    "label": "删除",
+                    "action": "shop.cart.remove",
+                    "icon": "trash",
+                    "style": "destructive",
+                    "payload": {
+                      "productId": "gone",
+                      "all": true
+                    },
+                    "enabled": true,
+                    "needsLocation": false,
+                    "answerAsToast": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "shopReceipt": {
+      "shop": "Store",
+      "shopCode": "store",
+      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
+      "resource": "Device",
+      "publicId": "device",
+      "footer": [],
+      "clientNotices": {
+        "TICKET_EXPIRED": {
+          "code": "TICKET_EXPIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "none",
+          "flow": "expired",
+          "title": "本次会话已失效",
+          "body": "请重新碰一下 NFC 或重新扫描二维码。",
+          "actions": []
+        },
+        "LOCATION_REQUIRED": {
+          "code": "LOCATION_REQUIRED",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "需要定位",
+          "body": "此操作需要获取当前位置，请允许定位",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            },
+            {
+              "kind": "settings",
+              "label": "前往设置"
+            }
+          ]
+        },
+        "LOCATION_UNAVAILABLE": {
+          "code": "LOCATION_UNAVAILABLE",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "定位获取失败，请重试",
+          "actions": []
+        },
+        "CLIENT_NETWORK_ERROR": {
+          "code": "CLIENT_NETWORK_ERROR",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "网络连接失败",
+          "actions": []
+        },
+        "CLIENT_OPERATION_FAILED": {
+          "code": "CLIENT_OPERATION_FAILED",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "操作失败",
+          "actions": []
+        },
+        "DEVICE_RESULT_UNKNOWN": {
+          "code": "DEVICE_RESULT_UNKNOWN",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "refresh",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_PENDING": {
+          "code": "OPERATION_PENDING",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "OPERATION_IN_PROGRESS": {
+          "code": "OPERATION_IN_PROGRESS",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "none",
+          "flow": "none",
+          "title": null,
+          "body": "",
+          "actions": []
+        },
+        "INSUFFICIENT_BALANCE": {
+          "code": "INSUFFICIENT_BALANCE",
+          "level": "error",
+          "durationMs": null,
+          "controlDurationMs": 5000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "余额不足",
+          "body": "余额不足，请充值后再结账，计费会继续",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "RATE_LIMITED": {
+          "code": "RATE_LIMITED",
+          "level": "info",
+          "durationMs": null,
+          "controlDurationMs": 4000,
+          "display": "dialog",
+          "flow": "none",
+          "title": "操作过于频繁",
+          "body": "操作过于频繁，请稍后再试",
+          "actions": [
+            {
+              "kind": "dismiss",
+              "label": "知道了"
+            }
+          ]
+        },
+        "POWER_WAIT_TIMEOUT": {
+          "code": "POWER_WAIT_TIMEOUT",
+          "level": "error",
+          "durationMs": 5000,
+          "controlDurationMs": 5000,
+          "display": "inline",
+          "presentation": "toast",
+          "flow": "none",
+          "title": null,
+          "body": "未检测到开机，请重试",
+          "actions": []
+        }
+      },
+      "billingActive": false,
+      "offerPasskeySetup": true,
+      "accountMenu": {
+        "tabs": [],
+        "logoutLabel": "退出登录"
+      },
+      "blocks": [
+        {
+          "kind": "text",
+          "id": "shop-receipt",
+          "text": "兑换成功",
+          "style": "status",
+          "icon": "success",
+          "detail": "已扣除 4 ticket + 10 paid"
+        },
+        {
+          "kind": "section",
+          "id": "shop-receipt-pickup",
+          "style": "card",
+          "subtitle": "请自取",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "receipt-pickup-water",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "receipt-summary-pickup-water",
+                  "style": "item",
+                  "title": "水",
+                  "subtitle": "请从右侧冰箱自行取走",
+                  "blocks": []
+                },
+                {
+                  "kind": "text",
+                  "id": "receipt-quantity-pickup-water",
+                  "text": "× 2",
+                  "style": "body"
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "shop-receipt-granted",
+          "style": "card",
+          "subtitle": "已放入背包",
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "receipt-granted-0",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "receipt-summary-granted-0",
+                  "style": "item",
+                  "title": "coupon",
+                  "blocks": []
+                },
+                {
+                  "kind": "text",
+                  "id": "receipt-quantity-granted-0",
+                  "text": "+1",
+                  "style": "body"
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        },
+        {
+          "kind": "button",
+          "id": "shop-done",
+          "label": "完成",
+          "action": "shop.catalog",
+          "style": "primary",
+          "enabled": true,
+          "needsLocation": false
         }
       ]
     },
@@ -9412,6 +10852,102 @@
       "title": null,
       "body": "店铺未启用隐私模式",
       "actions": []
+    },
+    "OAUTH_AUTHORIZATION_NOT_FOUND": {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "没有找到这个 OAuth 授权会话",
+      "actions": []
+    },
+    "OAUTH_SESSION_INACTIVE": {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "该 OAuth 会话已失效，无法修改权限",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_EXCEEDS_GRANT": {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "所选权限超出了该应用的原始授权范围",
+      "actions": []
+    },
+    "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE": {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "无法为未开启或已关闭续期的会话重新开启后台续期，请重新授权",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_REQUIRED": {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "至少需要保留一项权限",
+      "actions": []
+    },
+    "OAUTH_WRITE_ROLE_REQUIRED": {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "所选店铺中均无写入权限，无法授予写权限",
+      "actions": []
+    },
+    "OAUTH_SHOP_REQUIRED": {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "至少需要保留一个授权店铺",
+      "actions": []
+    },
+    "OAUTH_SHOP_FORBIDDEN": {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "包含无权管理的店铺，无法授权",
+      "actions": []
     }
   },
   "noticesEn": {
@@ -10283,6 +11819,102 @@
       "title": null,
       "body": "Privacy mode is disabled for this shop.",
       "actions": []
+    },
+    "OAUTH_AUTHORIZATION_NOT_FOUND": {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "OAuth authorization session not found.",
+      "actions": []
+    },
+    "OAUTH_SESSION_INACTIVE": {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "This OAuth session is inactive and cannot be modified.",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_EXCEEDS_GRANT": {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "Selected permissions exceed the original grant scope.",
+      "actions": []
+    },
+    "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE": {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "Background renewal cannot be re-enabled on this session; authorize the client again.",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_REQUIRED": {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "At least one permission must stay selected.",
+      "actions": []
+    },
+    "OAUTH_WRITE_ROLE_REQUIRED": {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "None of the selected shops allow write permissions for your account.",
+      "actions": []
+    },
+    "OAUTH_SHOP_REQUIRED": {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "At least one shop must remain authorized.",
+      "actions": []
+    },
+    "OAUTH_SHOP_FORBIDDEN": {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "One or more selected shops cannot be authorized by your account.",
+      "actions": []
     }
   },
   "screenshots": [
@@ -10961,6 +12593,94 @@
       ]
     },
     {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "body": "没有找到这个 OAuth 授权会话",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_AUTHORIZATION_NOT_FOUND"
+      ]
+    },
+    {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "body": "该 OAuth 会话已失效，无法修改权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SESSION_INACTIVE"
+      ]
+    },
+    {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "body": "所选权限超出了该应用的原始授权范围",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_PERMISSION_EXCEEDS_GRANT"
+      ]
+    },
+    {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "body": "无法为未开启或已关闭续期的会话重新开启后台续期，请重新授权",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE"
+      ]
+    },
+    {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "body": "至少需要保留一项权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_PERMISSION_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "body": "所选店铺中均无写入权限，无法授予写权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_WRITE_ROLE_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "body": "至少需要保留一个授权店铺",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SHOP_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "body": "包含无权管理的店铺，无法授权",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SHOP_FORBIDDEN"
+      ]
+    },
+    {
       "code": "CAPTURE_STARTING",
       "body": "正在连接机台…",
       "captureStatus": "starting",
@@ -11114,7 +12834,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-28T15:38:57.515Z",
+    "expiresAt": "2026-11-29T19:49:47.836Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",

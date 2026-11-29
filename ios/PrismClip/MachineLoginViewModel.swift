@@ -688,7 +688,7 @@ final class MachineLoginViewModel: ObservableObject {
   }
 
   private func showInline(_ notice: PrismNotice, anchor: String) {
-    var notice = notice
+    var notice = fitted(notice, to: anchor, in: page)
     let onControl = answersOnButton(anchor, in: page) && (notice.presentation == nil || notice.presentation == "control")
     if onControl { notice.presentation = "control" }
     inlineNotice = notice
@@ -705,6 +705,15 @@ final class MachineLoginViewModel: ObservableObject {
   /// A button that answers on its own label, which has to come back.
   private func answersOnButton(_ id: String, in page: PrismPage?) -> Bool {
     page?.button(id: id)?.answerOnButton == true
+  }
+
+  /// A button may ask for what it answers to be a toast.
+  private func fitted(_ notice: PrismNotice, to id: String, in page: PrismPage?) -> PrismNotice {
+    guard page?.button(id: id)?.answerAsToast == true,
+          notice.presentation != "page", notice.presentation != "field" else { return notice }
+    var notice = notice
+    notice.presentation = "toast"
+    return notice
   }
 
   /// The player changed an input: an error about the old value no longer applies.
@@ -1356,7 +1365,7 @@ final class MachineLoginViewModel: ObservableObject {
   }
 
   private func showSheetInline(_ notice: PrismNotice, anchor: String) {
-    var notice = notice
+    var notice = fitted(notice, to: anchor, in: sheetPage)
     let onControl = answersOnButton(anchor, in: sheetPage) && (notice.presentation == nil || notice.presentation == "control")
     if onControl { notice.presentation = "control" }
     sheetInlineNotice = notice

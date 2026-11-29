@@ -9,6 +9,7 @@ struct MachineLoginView: View {
   @Environment(\.dismiss) private var dismiss
   @EnvironmentObject private var model: MachineLoginViewModel
   @StateObject private var pageForm = ClipPageFormState()
+  @State private var footerHeight: CGFloat = 0
   @State private var activeTab: PrismPageAccountTab?
 
   var body: some View {
@@ -81,6 +82,9 @@ struct MachineLoginView: View {
       && !(model.page?.footer ?? []).isEmpty
   }
 
+  /// Room under the content: the main footer lies over the end of the page.
+  private var bottomPadding: CGFloat { hasMainFooter ? max(120, footerHeight + 40) : 28 }
+
   private var page: some View {
     GeometryReader { geometry in
       ScrollView {
@@ -101,9 +105,10 @@ struct MachineLoginView: View {
           }
         }
         .frame(maxWidth: 480)
-        .frame(minHeight: max(0, geometry.size.height - 168), alignment: .top)
+        // A short page fills the screen and no more: what the footer takes comes out of this.
+        .frame(minHeight: max(0, geometry.size.height - 140 - bottomPadding), alignment: .top)
         .padding(.horizontal, 20)
-        .padding(.bottom, hasMainFooter ? 120 : 28)
+        .padding(.bottom, bottomPadding)
         // In the App Clip the content has to clear the provider notice; in a sheet the toolbar
         // already reserves that space.
         .padding(.top, presentsAppClipNotice ? 140 : 12)
@@ -113,9 +118,13 @@ struct MachineLoginView: View {
     .overlay(alignment: .bottom) {
       if hasMainFooter, let page = model.page {
         ClipPageFooter(page: page, form: pageForm)
-          .padding(.horizontal, 24)
+          .background(GeometryReader { footer in
+            Color.clear.onChange(of: footer.size.height, initial: true) { footerHeight = footer.size.height }
+          })
+          // The page's own width, so a card in the footer lines up with the cards above it.
+          .frame(maxWidth: 480)
+          .padding(.horizontal, 20)
           .padding(.bottom, 12)
-          .frame(maxWidth: 520)
           .frame(maxWidth: .infinity)
       }
     }
