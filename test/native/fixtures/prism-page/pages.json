@@ -9365,6 +9365,66 @@
       "body": "",
       "actions": []
     },
+    "GAME_SWITCHING": {
+      "code": "GAME_SWITCHING",
+      "level": "success",
+      "durationMs": 3000,
+      "controlDurationMs": 3000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "none",
+      "title": null,
+      "body": "正在切换游戏",
+      "actions": []
+    },
+    "GAME_TEXT_SENT": {
+      "code": "GAME_TEXT_SENT",
+      "level": "success",
+      "durationMs": 3000,
+      "controlDurationMs": 3000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "none",
+      "title": null,
+      "body": "已发送到机台",
+      "actions": []
+    },
+    "GAME_CHANGED": {
+      "code": "GAME_CHANGED",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "机台上的游戏已经变了，请重新操作",
+      "actions": []
+    },
+    "GAME_NOT_AVAILABLE": {
+      "code": "GAME_NOT_AVAILABLE",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "现在无法启动这个游戏",
+      "actions": []
+    },
+    "GAME_CONTROL_UNAVAILABLE": {
+      "code": "GAME_CONTROL_UNAVAILABLE",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "机台暂时无法操作，请稍后再试",
+      "actions": []
+    },
     "DOOR_CODE_FAILED": {
       "code": "DOOR_CODE_FAILED",
       "level": "error",
@@ -9411,6 +9471,102 @@
       "flow": "none",
       "title": null,
       "body": "店铺未启用隐私模式",
+      "actions": []
+    },
+    "OAUTH_AUTHORIZATION_NOT_FOUND": {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "没有找到这个 OAuth 授权会话",
+      "actions": []
+    },
+    "OAUTH_SESSION_INACTIVE": {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "该 OAuth 会话已失效，无法修改权限",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_EXCEEDS_GRANT": {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "所选权限超出了该应用的原始授权范围",
+      "actions": []
+    },
+    "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE": {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "无法为未开启或已关闭续期的会话重新开启后台续期，请重新授权",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_REQUIRED": {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "至少需要保留一项权限",
+      "actions": []
+    },
+    "OAUTH_WRITE_ROLE_REQUIRED": {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "所选店铺中均无写入权限，无法授予写权限",
+      "actions": []
+    },
+    "OAUTH_SHOP_REQUIRED": {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "至少需要保留一个授权店铺",
+      "actions": []
+    },
+    "OAUTH_SHOP_FORBIDDEN": {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "包含无权管理的店铺，无法授权",
       "actions": []
     }
   },
@@ -10236,6 +10392,66 @@
       "body": "",
       "actions": []
     },
+    "GAME_SWITCHING": {
+      "code": "GAME_SWITCHING",
+      "level": "success",
+      "durationMs": 3000,
+      "controlDurationMs": 3000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "none",
+      "title": null,
+      "body": "Switching games",
+      "actions": []
+    },
+    "GAME_TEXT_SENT": {
+      "code": "GAME_TEXT_SENT",
+      "level": "success",
+      "durationMs": 3000,
+      "controlDurationMs": 3000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "none",
+      "title": null,
+      "body": "Sent to the machine",
+      "actions": []
+    },
+    "GAME_CHANGED": {
+      "code": "GAME_CHANGED",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "The game on the machine has changed. Please try again.",
+      "actions": []
+    },
+    "GAME_NOT_AVAILABLE": {
+      "code": "GAME_NOT_AVAILABLE",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "This game cannot be started right now.",
+      "actions": []
+    },
+    "GAME_CONTROL_UNAVAILABLE": {
+      "code": "GAME_CONTROL_UNAVAILABLE",
+      "level": "info",
+      "durationMs": 4000,
+      "controlDurationMs": 4000,
+      "display": "inline",
+      "presentation": "toast",
+      "flow": "refresh",
+      "title": null,
+      "body": "The machine cannot be controlled right now.",
+      "actions": []
+    },
     "DOOR_CODE_FAILED": {
       "code": "DOOR_CODE_FAILED",
       "level": "error",
@@ -10282,6 +10498,102 @@
       "flow": "none",
       "title": null,
       "body": "Privacy mode is disabled for this shop.",
+      "actions": []
+    },
+    "OAUTH_AUTHORIZATION_NOT_FOUND": {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "OAuth authorization session not found.",
+      "actions": []
+    },
+    "OAUTH_SESSION_INACTIVE": {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "This OAuth session is inactive and cannot be modified.",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_EXCEEDS_GRANT": {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "Selected permissions exceed the original grant scope.",
+      "actions": []
+    },
+    "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE": {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "Background renewal cannot be re-enabled on this session; authorize the client again.",
+      "actions": []
+    },
+    "OAUTH_PERMISSION_REQUIRED": {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "At least one permission must stay selected.",
+      "actions": []
+    },
+    "OAUTH_WRITE_ROLE_REQUIRED": {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "None of the selected shops allow write permissions for your account.",
+      "actions": []
+    },
+    "OAUTH_SHOP_REQUIRED": {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "At least one shop must remain authorized.",
+      "actions": []
+    },
+    "OAUTH_SHOP_FORBIDDEN": {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "level": "error",
+      "durationMs": null,
+      "controlDurationMs": 5000,
+      "display": "inline",
+      "presentation": "status",
+      "flow": "none",
+      "title": null,
+      "body": "One or more selected shops cannot be authorized by your account.",
       "actions": []
     }
   },
@@ -10928,6 +11240,61 @@
       ]
     },
     {
+      "code": "GAME_SWITCHING",
+      "body": "正在切换游戏",
+      "display": "inline",
+      "presentation": "toast",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GAME_SWITCHING"
+      ]
+    },
+    {
+      "code": "GAME_TEXT_SENT",
+      "body": "已发送到机台",
+      "display": "inline",
+      "presentation": "toast",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GAME_TEXT_SENT"
+      ]
+    },
+    {
+      "code": "GAME_CHANGED",
+      "body": "机台上的游戏已经变了，请重新操作",
+      "display": "inline",
+      "presentation": "toast",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GAME_CHANGED"
+      ]
+    },
+    {
+      "code": "GAME_NOT_AVAILABLE",
+      "body": "现在无法启动这个游戏",
+      "display": "inline",
+      "presentation": "toast",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GAME_NOT_AVAILABLE"
+      ]
+    },
+    {
+      "code": "GAME_CONTROL_UNAVAILABLE",
+      "body": "机台暂时无法操作，请稍后再试",
+      "display": "inline",
+      "presentation": "toast",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "GAME_CONTROL_UNAVAILABLE"
+      ]
+    },
+    {
       "code": "DOOR_CODE_FAILED",
       "body": "开门密码获取失败，请重试",
       "display": "inline",
@@ -10958,6 +11325,94 @@
       "action": "door",
       "notices": [
         "PRIVACY_MODE_DISABLED"
+      ]
+    },
+    {
+      "code": "OAUTH_AUTHORIZATION_NOT_FOUND",
+      "body": "没有找到这个 OAuth 授权会话",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_AUTHORIZATION_NOT_FOUND"
+      ]
+    },
+    {
+      "code": "OAUTH_SESSION_INACTIVE",
+      "body": "该 OAuth 会话已失效，无法修改权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SESSION_INACTIVE"
+      ]
+    },
+    {
+      "code": "OAUTH_PERMISSION_EXCEEDS_GRANT",
+      "body": "所选权限超出了该应用的原始授权范围",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_PERMISSION_EXCEEDS_GRANT"
+      ]
+    },
+    {
+      "code": "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE",
+      "body": "无法为未开启或已关闭续期的会话重新开启后台续期，请重新授权",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_OFFLINE_ACCESS_CANNOT_REENABLE"
+      ]
+    },
+    {
+      "code": "OAUTH_PERMISSION_REQUIRED",
+      "body": "至少需要保留一项权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_PERMISSION_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_WRITE_ROLE_REQUIRED",
+      "body": "所选店铺中均无写入权限，无法授予写权限",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_WRITE_ROLE_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_SHOP_REQUIRED",
+      "body": "至少需要保留一个授权店铺",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SHOP_REQUIRED"
+      ]
+    },
+    {
+      "code": "OAUTH_SHOP_FORBIDDEN",
+      "body": "包含无权管理的店铺，无法授权",
+      "display": "inline",
+      "presentation": "status",
+      "page": "door",
+      "action": "door",
+      "notices": [
+        "OAUTH_SHOP_FORBIDDEN"
       ]
     },
     {
@@ -11114,7 +11569,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-28T15:38:57.515Z",
+    "expiresAt": "2026-11-29T18:44:43.397Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",
