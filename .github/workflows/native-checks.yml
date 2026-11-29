@@ -32,7 +32,7 @@ jobs:
         if: always()
   simulator:
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -43,7 +43,8 @@ jobs:
           simulator=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone") and d["isAvailable"]))')
           xcrun simctl boot "$simulator" || true
           xcrun simctl bootstatus "$simulator" -b
-          xcodebuild -project test/native/scan-preview/ScanPreview.xcodeproj -scheme ScanPreview -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/scan-derived" -resultBundlePath "$RUNNER_TEMP/scan.xcresult" CODE_SIGNING_ALLOWED=NO test > "$RUNNER_TEMP/scan-build.log" 2>&1 || { tail -100 "$RUNNER_TEMP/scan-build.log"; exit 1; }
+          set -o pipefail
+          xcodebuild -project test/native/scan-preview/ScanPreview.xcodeproj -scheme ScanPreview -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/scan-derived" -resultBundlePath "$RUNNER_TEMP/scan.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/scan-build.log"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/scan.xcresult" --output-path "$RUNNER_TEMP/scan-screenshots"
       - uses: actions/upload-artifact@v4
         if: always()

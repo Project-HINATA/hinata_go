@@ -10920,7 +10920,7 @@
       "body": "",
       "display": "none",
       "presentation": "flow",
-      "page": "door",
+      "page": "cardsCapture",
       "action": "card",
       "notices": [
         "CARD_SENT",

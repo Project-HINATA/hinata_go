@@ -17,3 +17,12 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 ## PR 原生回归
 
 `native-checks.yml` 在 pull_request 上执行 macOS Swift 原生检查、无签名 iOS 模拟器首屏/选卡截图和 Flutter 格式/静态分析，独立于 iOS 发布流程。扫码用例使用模拟 HTTP 与认证/定位边界，编译真实共享 Swift 模型、API 与 view model；不读取发布签名密钥，不上传 TestFlight。请求退避与接口配合见 [原生 PRiSM 接口文档](prism-web-integration.md#native-scan-performance-and-prism-request-budgets)。
+
+
+### Simulator 通知回归
+
+Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
+
+本地可用 XcodeGen 生成 `test/native/scan-preview/project.yml`，然后对 `ScanPreview` scheme 执行无签名 `xcodebuild test`（指定可用 iOS Simulator，关闭并行测试）。未配置 `PRISM_PREVIEW_LINK` 等环境变量时，三个 live 测试会跳过；fixture 测试通过不等于真实后端充值流程通过。
+
+2026-11-29 在 Intel Mac、Xcode 26.3、iPhone 17 / iOS 26.3 上验证：完整 `ScanPreview` suite 为 14 项，3 项 live 测试按配置跳过，0 失败，`TEST SUCCEEDED`；用例执行约 16 分钟，测试会话约 21 分钟。此结果验证本地 fixture 回归，不代表 Xcode 27.1 CI 已重跑通过。
