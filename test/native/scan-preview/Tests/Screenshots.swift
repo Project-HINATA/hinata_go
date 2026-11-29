@@ -69,22 +69,29 @@ final class ScanScreenshots: XCTestCase {
     attach(app, name: "alert-balance")
   }
 
-  // Every notice in the screenshot manifest, a quarter per test (see docs/ios-ci.md).
-  func testAllServerNotices1() { checkServerNotices(part: 0) }
-  func testAllServerNotices2() { checkServerNotices(part: 1) }
-  func testAllServerNotices3() { checkServerNotices(part: 2) }
-  func testAllServerNotices4() { checkServerNotices(part: 3) }
-
-  private func checkServerNotices(part: Int, of parts: Int = 4) {
+  // Representative UI paths; request the full catalog with PRISM_NOTICE_CODES=all.
+  func testServerNotices() {
     let url = Bundle(for: Self.self).url(forResource: "pages", withExtension: "json")!
     let fixture = try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
-    let selected = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"].map { Set($0.split(separator: ",").map(String.init)) }
+    let smoke: Set<String> = [
+      "TICKET_EXPIRED", "PLATFORM_BINDING_REQUIRED", "CHECKIN_REQUIRED", "AUTHENTICATION_REQUIRED",
+      "DEVICE_UNAVAILABLE", "DEVICE_RESULT_UNKNOWN", "LOCATION_REQUIRED",
+      "CHECKIN_CONSENT_REQUIRED", "REDEEM_CODE_NOT_FOUND", "PRICING_PLAN_NOT_FOUND",
+      "CARD_NOT_FOUND", "COIN_SENT", "COIN_FAILED", "COIN_UNKNOWN", "DOOR_CODE_FAILED",
+      "CAPTURE_WAITING", "CAPTURE_ADDED", "CAPTURE_LEFT_PAGE",
+      "STATE_CARDS_LOADING", "STATE_CARDS_ERROR",
+    ]
+    let requested = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"]
+    let selected = requested.map { Set($0.split(separator: ",").map(String.init)) } ?? smoke
     let all = fixture["screenshots"] as! [[String: Any]]
-    let size = (all.count + parts - 1) / parts
+    let known = Set(all.map { $0["code"] as! String })
+    if requested != "all" {
+      XCTAssertTrue(selected.isSubset(of: known), "Unknown notice codes: \(selected.subtracting(known))")
+    }
     var running: XCUIApplication?
     var previousAction: String?
-    for (index, item) in all.enumerated().dropFirst(part * size).prefix(size) {
-      if let selected, !selected.contains(item["code"] as! String) { continue }
+    for (index, item) in all.enumerated() {
+      if requested != "all", !selected.contains(item["code"] as! String) { continue }
       let code = item["code"] as! String
       let action = item["action"] as! String
       // A launch costs XCTest several seconds; the running app instead swaps in a fresh model and

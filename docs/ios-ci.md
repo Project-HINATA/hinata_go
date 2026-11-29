@@ -21,9 +21,9 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 
 ### Simulator 通知回归
 
-Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testAllServerNotices*` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
+Simulator job 的预算为 45 分钟（包含启动、编译和串行 UI 测试），`xcodebuild` 输出通过 `tee` 实时写入日志，失败仍由 `pipefail` 传播。`testServerNotices` 对 `display: none` 的通知验证流程而不要求显示 body；卡片动作使用包含卡片的页面。Toast 位置通过唯一 `page-toast` 标识定位，避免容器与子文本同名导致 XCTest 多重匹配。
 
-`testAllServerNotices1`–`4` 按 `pages.json` 截图清单的顺序各覆盖四分之一的通知，`PRISM_NOTICE_CODES` 仍可只选部分通知。每个方法只在开始时启动一次 App，之后切换通知时不再重启：测试把下一个通知在清单中的序号写入 Darwin 通知 `moe.neri.hinatago.scanpreview.next-audit` 的 state 并发出通知（测试进程和 App 在同一个模拟器里）；预览宿主收到后换上全新的 view model 和视图树，上一个通知的弹窗、键盘和提示随之消失。宿主在不可见的 `preview-audit` 元素上标出当前通知，测试等它变成新代码后再继续。注意不能用 `XCUIApplication.open(_:)`：它会先重启 App 再打开 URL。读卡类通知（`action: capture`）会在后台轮询，还会退到主屏幕，所以它和紧随其后的那一个通知仍各自重新启动。
+`testServerNotices` 默认只跑 20 个代表场景（原清单 92 个）：覆盖登录、绑定、入场、会话失效、设备不可用、定位授权、表单校验、兑换、计费计划、刷卡成功/失败、未知结果、toast、读卡等待/成功/离开取消，以及卡片加载/失败。其他测试继续覆盖页面状态、通知分类、投币冷却、双语余额不足、sheet 和滑动交互；相同呈现方式的其他文案不再逐项截图。全量清单保留，显式设置 `TEST_RUNNER_PRISM_NOTICE_CODES=all` 可跑全量，逗号分隔代码可跑指定子集（传入 runner 后为 `PRISM_NOTICE_CODES`）；未知代码使测试失败。开始时启动一次 App，之后切换通知时不再重启：测试把下一个通知在清单中的序号写入 Darwin 通知 `moe.neri.hinatago.scanpreview.next-audit` 的 state 并发出通知（测试进程和 App 在同一个模拟器里）；预览宿主收到后换上全新的 view model 和视图树，上一个通知的弹窗、键盘和提示随之消失。宿主在不可见的 `preview-audit` 元素上标出当前通知，测试等它变成新代码后再继续。注意不能用 `XCUIApplication.open(_:)`：它会先重启 App 再打开 URL。读卡类通知（`action: capture`）会在后台轮询，还会退到主屏幕，所以它和紧随其后的那一个通知仍各自重新启动。
 
 这样做是为了减少 App 的启动和终止次数。CI 上每次启动要花 5–8 秒建立自动化会话并等待 idle，约 90 个通知逐个重启要 15–23 分钟。更重要的是，失败都发生在终止或启动 App 这一步。2026-11-29 起 CI 多次报 `Failed to terminate` 或 `does not have a process ID`，失败的通知每次不同。PR #37 在 CI 上记录了测试期间的进程情况：模拟器启动后不固定的某个时刻，会集中拉起 `BackgroundShortcutRunner`、`healthappd`、地图与健康 Widget 等后台进程，这段时间 XCTest 的每一步都明显变慢；正好赶上终止 App 时，终止就会超时。整个过程中 runner 不超过约 400 MB、没有 swap，关闭 Xcode 自带屏幕采集的一组同样失败，因此排除了内存累积和自动截图。
 
