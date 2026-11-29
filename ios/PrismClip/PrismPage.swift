@@ -40,6 +40,9 @@ struct PrismPageButton: Decodable {
   var wait: Wait? = nil
   var collect: [String]? = nil
   var confirm: Confirm? = nil
+  var menu: Menu? = nil
+  /// The value picked from `menu`, set by the client on the copy it confirms and sends.
+  var picked: String? = nil
   let payload: [String: PrismPageValue]?
   /// The block that must be agreed to first.
   let requires: String?
@@ -57,6 +60,32 @@ struct PrismPageButton: Decodable {
     let confirmLabel: String
     let cancelLabel: String
     var destructive: Bool? = nil
+  }
+
+  /// Pressing lists these; picking one sends the action with its value. The look is `style`.
+  struct Menu: Decodable {
+    let title: String
+    let field: String
+    var selected: String? = nil
+    let options: [Option]
+
+    struct Option: Decodable, Identifiable {
+      let value: String
+      let label: String
+      var detail: String? = nil
+      var disabled: Bool? = nil
+      /// Asked after picking this option, instead of the button's own.
+      var confirm: Confirm? = nil
+      var id: String { value }
+    }
+  }
+
+  /// This button as pressed with one of its options picked.
+  func picking(_ option: Menu.Option) -> PrismPageButton {
+    var copy = self
+    copy.picked = option.value
+    copy.confirm = option.confirm ?? confirm
+    return copy
   }
 }
 

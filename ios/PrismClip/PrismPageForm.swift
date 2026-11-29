@@ -99,6 +99,7 @@ extension PrismPage {
 
   func collectedPayload(for button: PrismPageButton, values: [String: PrismPageValue]) -> [String: Any] {
     var out: [String: Any] = [:]
+    if let menu = button.menu, let picked = button.picked { out[menu.field] = picked }
     guard let collect = button.collect, !collect.isEmpty else { return out }
     let byId = Dictionary(allBlocks().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     for id in collect {
