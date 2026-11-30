@@ -1,4 +1,5 @@
 import XCTest
+import notify
 
 final class ScanScreenshots: XCTestCase {
   func testHeroBeforeIdentity() {
@@ -59,26 +60,57 @@ final class ScanScreenshots: XCTestCase {
       }
       app.terminate()
     }
-    let app = XCUIApplication()
-    app.launchArguments = ["checkout-insufficient", "notice-codes=INSUFFICIENT_BALANCE", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-    app.launch()
-    XCTAssertTrue(app.buttons["结账"].waitForExistence(timeout: 20))
-    app.buttons["结账"].tap()
-    XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 10))
-    attach(app, name: "alert-balance")
   }
 
-  func testAllServerNotices() {
+  // Representative UI paths; request the full catalog with PRISM_NOTICE_CODES=all.
+  func testServerNotices() {
     let url = Bundle(for: Self.self).url(forResource: "pages", withExtension: "json")!
     let fixture = try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
-    let selected = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"].map { Set($0.split(separator: ",").map(String.init)) }
-    for item in fixture["screenshots"] as! [[String: Any]] {
-      if let selected, !selected.contains(item["code"] as! String) { continue }
+    let smoke: Set<String> = [
+      "TICKET_EXPIRED", "PLATFORM_BINDING_REQUIRED", "CHECKIN_REQUIRED", "AUTHENTICATION_REQUIRED",
+      "DEVICE_UNAVAILABLE", "DEVICE_RESULT_UNKNOWN", "LOCATION_REQUIRED",
+      "CHECKIN_CONSENT_REQUIRED", "REDEEM_CODE_NOT_FOUND", "PRICING_PLAN_NOT_FOUND",
+      "CARD_NOT_FOUND", "COIN_SENT", "COIN_FAILED", "COIN_UNKNOWN", "DOOR_CODE_FAILED",
+      "CAPTURE_WAITING", "CAPTURE_ADDED", "CAPTURE_LEFT_PAGE",
+      "STATE_CARDS_LOADING", "STATE_CARDS_ERROR",
+    ]
+    let requested = ProcessInfo.processInfo.environment["PRISM_NOTICE_CODES"]
+    let selected = requested.map { Set($0.split(separator: ",").map(String.init)) } ?? smoke
+    let all = fixture["screenshots"] as! [[String: Any]]
+    let known = Set(all.map { $0["code"] as! String })
+    if requested != "all" {
+      XCTAssertTrue(selected.isSubset(of: known), "Unknown notice codes: \(selected.subtracting(known))")
+    }
+    var running: XCUIApplication?
+    var previousAction: String?
+    for (index, item) in all.enumerated() {
+      if requested != "all", !selected.contains(item["code"] as! String) { continue }
       let code = item["code"] as! String
-      let app = XCUIApplication()
-      app.launchArguments = ["audit-code=\(code)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-      app.launch()
       let action = item["action"] as! String
+      // A launch costs XCTest several seconds; the running app instead swaps in a fresh model and
+      // views for the next notice (see `PreviewHost` in App.swift). Capturing a card polls in the
+      // background and leaves the app, so it starts (and leaves behind) a new launch.
+      let app: XCUIApplication
+      if let running, action != "capture", previousAction != "capture" {
+        app = running
+        var token: Int32 = 0
+        notify_register_check("moe.neri.hinatago.scanpreview.next-audit", &token)
+        notify_set_state(token, UInt64(index))
+        notify_post("moe.neri.hinatago.scanpreview.next-audit")
+        notify_cancel(token)
+        let shown = app.descendants(matching: .any)["preview-audit"]
+        expectation(for: NSPredicate(format: "label == %@", code), evaluatedWith: shown)
+        waitForExpectations(timeout: 10)
+        // The swap takes the previous notice's dialog and keyboard with its views.
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5), code)
+      } else {
+        running?.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["audit-code=\(code)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+      }
+      running = app
+      previousAction = action
       if action == "none" {
         XCTAssertTrue(app.staticTexts["测试店铺"].waitForExistence(timeout: 20), code)
       } else {
@@ -137,16 +169,17 @@ final class ScanScreenshots: XCTestCase {
         XCTAssertTrue(app.staticTexts["bind ABC12345"].waitForExistence(timeout: 10))
       }
       attach(app, name: "all-\(code)")
-      app.terminate()
     }
+    running?.terminate()
   }
 
   func testToastSwipeDismissal() {
+    let app = XCUIApplication()
+    app.launchArguments = ["page=door", "notice-codes=DOOR_CODE_FAILED", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+    app.launch()
+    XCTAssertTrue(app.buttons["获取开门密码"].waitForExistence(timeout: 20))
+    // Each dismissed toast is triggered again in the same app; down is last because it stays.
     for direction in ["left", "right", "up", "down"] {
-      let app = XCUIApplication()
-      app.launchArguments = ["page=door", "notice-codes=DOOR_CODE_FAILED", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-      app.launch()
-      XCTAssertTrue(app.buttons["获取开门密码"].waitForExistence(timeout: 20))
       app.buttons["获取开门密码"].tap()
       let toast = app.descendants(matching: .any)["page-toast"].firstMatch
       XCTAssertTrue(toast.waitForExistence(timeout: 5))
@@ -164,7 +197,6 @@ final class ScanScreenshots: XCTestCase {
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: toast)
         waitForExpectations(timeout: 2)
       }
-      app.terminate()
     }
   }
 

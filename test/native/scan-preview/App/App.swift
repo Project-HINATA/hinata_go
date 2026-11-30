@@ -1,8 +1,47 @@
 import SwiftUI
+import notify
+
+/// The model the window shows. Screenshots.swift goes through many notices of the screenshot
+/// manifest in one launch: it sets the next one's index in the manifest as the state of the Darwin
+/// notification `PreviewHost.next` and posts it, and the host swaps in a fresh model and views.
+/// (`XCUIApplication.open(_:)` would relaunch the app.)
+@MainActor final class PreviewHost: ObservableObject {
+  static let next = "moe.neri.hinatago.scanpreview.next-audit"
+
+  @Published private(set) var model: MachineLoginViewModel
+  /// The notice being shown, also given to XCTest as the `preview-audit` element's label.
+  @Published private(set) var auditCode: String?
+  /// Changes with every swap, so the views (and their state) start again too.
+  @Published private(set) var generation = 0
+  private var token: Int32 = NOTIFY_TOKEN_INVALID
+
+  init(model: MachineLoginViewModel, auditCode: String?) {
+    self.model = model
+    self.auditCode = auditCode
+  }
+
+  /// Follows the notification from now on; for fixture launches only.
+  func followAudits() {
+    guard token == NOTIFY_TOKEN_INVALID else { return }
+    notify_register_dispatch(Self.next, &token, .main) { [weak self] token in
+      var index: UInt64 = 0
+      notify_get_state(token, &index)
+      MainActor.assumeIsolated { self?.show(index: Int(index)) }
+    }
+  }
+
+  private func show(index: Int) {
+    let manifest = PageFixtures.noticeScreenshots
+    guard manifest.indices.contains(index), let code = manifest[index]["code"] as? String else { return }
+    model = ScanPreviewApp.fixtureModel(auditCode: code)
+    auditCode = code
+    generation += 1
+  }
+}
 
 @main @MainActor struct ScanPreviewApp: App {
   @Environment(\.scenePhase) private var scenePhase
-  @StateObject private var model: MachineLoginViewModel
+  @StateObject private var host: PreviewHost
   /// Set to look at a real (local) server instead of fixtures: `PRISM_API_ORIGIN` (a loopback
   /// origin), `PRISM_PREVIEW_SESSION` (a signed-in session token) and `PRISM_PREVIEW_LINK` (the
   /// scanned or shop link to open). Each can also be a `NAME=value` launch argument, for launchers
@@ -20,9 +59,18 @@ import SwiftUI
       if let token = environment["PRISM_PREVIEW_SESSION"], let host = PrismAPI.defaultOrigin.host {
         HTTPCookieStorage.shared.setCookie(HTTPCookie(properties: [.domain: host, .path: "/", .name: "arcadelink_session", .value: token])!)
       }
-      _model = StateObject(wrappedValue: MachineLoginViewModel(api: .shared))
+      _host = StateObject(wrappedValue: PreviewHost(model: MachineLoginViewModel(api: .shared), auditCode: nil))
       return
     }
+    let auditCode = ProcessInfo.processInfo.arguments.first { $0.hasPrefix("audit-code=") }.map { String($0.dropFirst(11)) }
+    let host = PreviewHost(model: Self.fixtureModel(auditCode: auditCode), auditCode: auditCode)
+    host.followAudits()
+    _host = StateObject(wrappedValue: host)
+  }
+
+  /// A model whose requests the fixtures answer, as the launch arguments ask and showing
+  /// `auditCode`'s notice. Building another replaces what the fixtures answer for every model.
+  static func fixtureModel(auditCode: String?) -> MachineLoginViewModel {
     let checkout = ProcessInfo.processInfo.arguments.contains("checkout-insufficient")
     // `notices=<level>:<text>;…` makes every page action answer with those inline notices, so
     // Screenshots.swift can show how each nature looks where the player acted.
@@ -35,7 +83,6 @@ import SwiftUI
     if let codes = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("notice-codes=") }) {
       answerNotices = codes.dropFirst(13).split(separator: ",").map { PageFixtures.notice(String($0)) }
     }
-    let auditCode = ProcessInfo.processInfo.arguments.first { $0.hasPrefix("audit-code=") }.map { String($0.dropFirst(11)) }
     let audit = PageFixtures.noticeScreenshots.first { $0["code"] as? String == auditCode }
     func auditPage() -> [String: Any]? {
       guard let audit, let name = audit["page"] as? String else { return nil }
@@ -114,7 +161,7 @@ import SwiftUI
     }
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [FixtureProtocol.self]
-    _model = StateObject(wrappedValue: MachineLoginViewModel(api: PrismAPI(configuration: configuration)))
+    return MachineLoginViewModel(api: PrismAPI(configuration: configuration))
   }
   /// The shop page the server draws: a live bill the phone computes from these read-only
   /// inputs (an entry fee of 12), with checkout in the footer.
@@ -143,14 +190,22 @@ import SwiftUI
 
   var body: some Scene {
     WindowGroup {
-      MachineLoginView(presentsAppClipNotice: true).environmentObject(model)
-        .onChange(of: scenePhase) { _, phase in
-          Task { await model.setSceneActive(phase == .active) }
+      MachineLoginView(presentsAppClipNotice: true).environmentObject(host.model)
+        .id(host.generation)
+        .background {
+          // Not drawn; tells XCTest which notice the window shows once a swap has taken effect.
+          Color.clear.frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityIdentifier("preview-audit")
+            .accessibilityLabel(Text(verbatim: host.auditCode ?? ""))
         }
-        .task {
-          if let live = Self.live { await model.handleResolvedInvocation(live); return }
+        .onChange(of: scenePhase) { _, phase in
+          Task { await host.model.setSceneActive(phase == .active) }
+        }
+        .task(id: host.generation) {
+          if let live = Self.live { await host.model.handleResolvedInvocation(live); return }
           let path = ProcessInfo.processInfo.arguments.contains("checkout-insufficient") ? "store" : "store/device"
-          await model.handleResolvedInvocation(URL(string: "https://link.neri.moe/t/\(path)")!)
+          await host.model.handleResolvedInvocation(URL(string: "https://link.neri.moe/t/\(path)")!)
         }
     }
   }
