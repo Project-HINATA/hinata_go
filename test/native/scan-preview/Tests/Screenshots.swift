@@ -60,13 +60,6 @@ final class ScanScreenshots: XCTestCase {
       }
       app.terminate()
     }
-    let app = XCUIApplication()
-    app.launchArguments = ["checkout-insufficient", "notice-codes=INSUFFICIENT_BALANCE", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-    app.launch()
-    XCTAssertTrue(app.buttons["结账"].waitForExistence(timeout: 20))
-    app.buttons["结账"].tap()
-    XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 10))
-    attach(app, name: "alert-balance")
   }
 
   // Representative UI paths; request the full catalog with PRISM_NOTICE_CODES=all.
@@ -181,11 +174,12 @@ final class ScanScreenshots: XCTestCase {
   }
 
   func testToastSwipeDismissal() {
+    let app = XCUIApplication()
+    app.launchArguments = ["page=door", "notice-codes=DOOR_CODE_FAILED", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+    app.launch()
+    XCTAssertTrue(app.buttons["获取开门密码"].waitForExistence(timeout: 20))
+    // Each dismissed toast is triggered again in the same app; down is last because it stays.
     for direction in ["left", "right", "up", "down"] {
-      let app = XCUIApplication()
-      app.launchArguments = ["page=door", "notice-codes=DOOR_CODE_FAILED", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-      app.launch()
-      XCTAssertTrue(app.buttons["获取开门密码"].waitForExistence(timeout: 20))
       app.buttons["获取开门密码"].tap()
       let toast = app.descendants(matching: .any)["page-toast"].firstMatch
       XCTAssertTrue(toast.waitForExistence(timeout: 5))
@@ -203,7 +197,6 @@ final class ScanScreenshots: XCTestCase {
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: toast)
         waitForExpectations(timeout: 2)
       }
-      app.terminate()
     }
   }
 

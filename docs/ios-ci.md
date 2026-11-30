@@ -34,3 +34,5 @@ Simulator job 在测试期间每 20 秒记录一次可用内存、swap、占用�
 本地可用 XcodeGen 生成 `test/native/scan-preview/project.yml`，然后对 `ScanPreview` scheme 执行无签名 `xcodebuild test`（指定可用 iOS Simulator，关闭并行测试）。未配置 `PRISM_PREVIEW_LINK` 等环境变量时，三个 live 测试会跳过；fixture 测试通过不等于真实后端充值流程通过。
 
 2026-11-29 在 Intel Mac、Xcode 26.3、iPhone 17 / iOS 26.3 上验证：完整 `ScanPreview` suite 为 14 项，3 项 live 测试按配置跳过，0 失败，`TEST SUCCEEDED`；用例执行约 16 分钟，测试会话约 21 分钟。此结果验证本地 fixture 回归，不代表 Xcode 27.1 CI 已重跑通过。
+
+`testToastSwipeDismissal` 在同一次启动内依次重新触发 toast，验证左、右、上滑消失，最后验证下滑保留，避免四次相同启动。通知分类测试不再重复检查余额不足弹窗；中文和英文结账测试仍验证弹窗文案、关闭后可重试，sheet 测试仍验证账单弹窗。合计减少 4 次 App 启动。
