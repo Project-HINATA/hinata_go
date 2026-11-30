@@ -183,7 +183,62 @@
       "heroUrl": "/api/v1/shops/store/hero?v=abc123",
       "resource": "Device",
       "publicId": "device",
-      "footer": [],
+      "footer": [
+        {
+          "kind": "section",
+          "id": "shop-cart-bar",
+          "style": "card",
+          "when": {
+            "any": [
+              "qty:water",
+              "qty:coupon"
+            ]
+          },
+          "blocks": [
+            {
+              "kind": "row",
+              "id": "shop-cart-bar-row",
+              "blocks": [
+                {
+                  "kind": "tally",
+                  "id": "shop-cart-total",
+                  "units": [
+                    {
+                      "id": "[\"item\",\"ticket\"]",
+                      "template": "{amount} ticket",
+                      "scale": 1
+                    },
+                    {
+                      "id": "[\"currency\",\"balance\"]",
+                      "template": "{amount} balance",
+                      "scale": 100
+                    }
+                  ],
+                  "separator": " + ",
+                  "emptyTitle": "购物车",
+                  "subtitle": "已选 {count} 件"
+                },
+                {
+                  "kind": "button",
+                  "id": "view-cart",
+                  "label": "去结算",
+                  "action": "shop.cart",
+                  "style": "primary",
+                  "size": "compact",
+                  "answerAsToast": true,
+                  "collect": [
+                    "qty:water",
+                    "qty:coupon"
+                  ],
+                  "enabled": true,
+                  "needsLocation": false
+                }
+              ],
+              "layout": "trailing"
+            }
+          ]
+        }
+      ],
       "clientNotices": {
         "TICKET_EXPIRED": {
           "code": "TICKET_EXPIRED",
@@ -340,85 +395,61 @@
         {
           "kind": "section",
           "id": "shop-catalog",
-          "style": "card",
           "blocks": [
             {
               "kind": "row",
-              "id": "product-water",
+              "id": "row:product-water",
               "blocks": [
                 {
                   "kind": "section",
-                  "id": "summary-water",
-                  "style": "item",
+                  "id": "product-water",
+                  "style": "tile",
                   "title": "水",
                   "subtitle": "1 ticket",
-                  "blocks": []
-                },
-                {
-                  "kind": "row",
-                  "id": "quantity-water",
                   "blocks": [
                     {
-                      "kind": "button",
-                      "id": "add-water",
-                      "label": "添加 水",
-                      "action": "shop.cart.add",
-                      "icon": "plus",
-                      "size": "icon",
-                      "style": "primary",
-                      "enabled": true,
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "water"
-                      },
-                      "needsLocation": false
+                      "kind": "stepper",
+                      "id": "qty:water",
+                      "name": "qty:water",
+                      "value": 0,
+                      "max": 99,
+                      "addLabel": "添加 水",
+                      "removeLabel": "减少 水",
+                      "amounts": [
+                        {
+                          "unit": "[\"item\",\"ticket\"]",
+                          "value": 1
+                        }
+                      ]
                     }
-                  ],
-                  "layout": "inline"
-                }
-              ],
-              "layout": "trailing"
-            },
-            {
-              "kind": "divider",
-              "id": "divider-coupon"
-            },
-            {
-              "kind": "row",
-              "id": "product-coupon",
-              "blocks": [
+                  ]
+                },
                 {
                   "kind": "section",
-                  "id": "summary-coupon",
-                  "style": "item",
+                  "id": "product-coupon",
+                  "style": "tile",
                   "title": "券",
                   "subtitle": "2 balance",
-                  "blocks": []
-                },
-                {
-                  "kind": "row",
-                  "id": "quantity-coupon",
                   "blocks": [
                     {
-                      "kind": "button",
-                      "id": "add-coupon",
-                      "label": "添加 券",
-                      "action": "shop.cart.add",
-                      "icon": "plus",
-                      "size": "icon",
-                      "style": "primary",
-                      "enabled": true,
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "coupon"
-                      },
-                      "needsLocation": false
+                      "kind": "stepper",
+                      "id": "qty:coupon",
+                      "name": "qty:coupon",
+                      "value": 0,
+                      "max": 99,
+                      "addLabel": "添加 券",
+                      "removeLabel": "减少 券",
+                      "amounts": [
+                        {
+                          "unit": "[\"currency\",\"balance\"]",
+                          "value": 200
+                        }
+                      ]
                     }
-                  ],
-                  "layout": "inline"
+                  ]
                 }
               ],
-              "layout": "trailing"
+              "layout": "grid"
             }
           ]
         }
@@ -3968,18 +3999,35 @@
           "kind": "section",
           "id": "shop-cart-bar",
           "style": "card",
+          "when": {
+            "any": [
+              "qty:water",
+              "qty:coupon"
+            ]
+          },
           "blocks": [
             {
               "kind": "row",
               "id": "shop-cart-bar-row",
               "blocks": [
                 {
-                  "kind": "section",
+                  "kind": "tally",
                   "id": "shop-cart-total",
-                  "style": "item",
-                  "title": "2 ticket + 2 balance",
-                  "subtitle": "已选 3 件",
-                  "blocks": []
+                  "units": [
+                    {
+                      "id": "[\"item\",\"ticket\"]",
+                      "template": "{amount} ticket",
+                      "scale": 1
+                    },
+                    {
+                      "id": "[\"currency\",\"balance\"]",
+                      "template": "{amount} balance",
+                      "scale": 100
+                    }
+                  ],
+                  "separator": " + ",
+                  "emptyTitle": "购物车",
+                  "subtitle": "已选 {count} 件"
                 },
                 {
                   "kind": "button",
@@ -3989,6 +4037,10 @@
                   "style": "primary",
                   "size": "compact",
                   "answerAsToast": true,
+                  "collect": [
+                    "qty:water",
+                    "qty:coupon"
+                  ],
                   "enabled": true,
                   "needsLocation": false
                 }
@@ -4154,125 +4206,61 @@
         {
           "kind": "section",
           "id": "shop-catalog",
-          "style": "card",
           "blocks": [
             {
               "kind": "row",
-              "id": "product-water",
+              "id": "row:product-water",
               "blocks": [
                 {
                   "kind": "section",
-                  "id": "summary-water",
-                  "style": "item",
+                  "id": "product-water",
+                  "style": "tile",
                   "title": "水",
                   "subtitle": "1 ticket",
-                  "blocks": []
-                },
-                {
-                  "kind": "row",
-                  "id": "quantity-water",
                   "blocks": [
                     {
-                      "kind": "button",
-                      "id": "remove-water",
-                      "label": "减少 水",
-                      "action": "shop.cart.remove",
-                      "icon": "minus",
-                      "size": "icon",
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "water"
-                      },
-                      "enabled": true,
-                      "needsLocation": false
-                    },
-                    {
-                      "kind": "text",
-                      "id": "count-water",
-                      "text": "2",
-                      "style": "count"
-                    },
-                    {
-                      "kind": "button",
-                      "id": "add-water",
-                      "label": "添加 水",
-                      "action": "shop.cart.add",
-                      "icon": "plus",
-                      "size": "icon",
-                      "style": "primary",
-                      "enabled": true,
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "water"
-                      },
-                      "needsLocation": false
+                      "kind": "stepper",
+                      "id": "qty:water",
+                      "name": "qty:water",
+                      "value": 2,
+                      "max": 99,
+                      "addLabel": "添加 水",
+                      "removeLabel": "减少 水",
+                      "amounts": [
+                        {
+                          "unit": "[\"item\",\"ticket\"]",
+                          "value": 1
+                        }
+                      ]
                     }
-                  ],
-                  "layout": "inline"
-                }
-              ],
-              "layout": "trailing"
-            },
-            {
-              "kind": "divider",
-              "id": "divider-coupon"
-            },
-            {
-              "kind": "row",
-              "id": "product-coupon",
-              "blocks": [
+                  ]
+                },
                 {
                   "kind": "section",
-                  "id": "summary-coupon",
-                  "style": "item",
+                  "id": "product-coupon",
+                  "style": "tile",
                   "title": "券",
                   "subtitle": "2 balance",
-                  "blocks": []
-                },
-                {
-                  "kind": "row",
-                  "id": "quantity-coupon",
                   "blocks": [
                     {
-                      "kind": "button",
-                      "id": "remove-coupon",
-                      "label": "减少 券",
-                      "action": "shop.cart.remove",
-                      "icon": "minus",
-                      "size": "icon",
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "coupon"
-                      },
-                      "enabled": true,
-                      "needsLocation": false
-                    },
-                    {
-                      "kind": "text",
-                      "id": "count-coupon",
-                      "text": "1",
-                      "style": "count"
-                    },
-                    {
-                      "kind": "button",
-                      "id": "add-coupon",
-                      "label": "添加 券",
-                      "action": "shop.cart.add",
-                      "icon": "plus",
-                      "size": "icon",
-                      "style": "primary",
-                      "enabled": true,
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "coupon"
-                      },
-                      "needsLocation": false
+                      "kind": "stepper",
+                      "id": "qty:coupon",
+                      "name": "qty:coupon",
+                      "value": 1,
+                      "max": 99,
+                      "addLabel": "添加 券",
+                      "removeLabel": "减少 券",
+                      "amounts": [
+                        {
+                          "unit": "[\"currency\",\"balance\"]",
+                          "value": 200
+                        }
+                      ]
                     }
-                  ],
-                  "layout": "inline"
+                  ]
                 }
               ],
-              "layout": "trailing"
+              "layout": "grid"
             }
           ]
         }
@@ -4289,26 +4277,54 @@
           "kind": "section",
           "id": "shop-checkout-bar",
           "style": "card",
-          "title": "2 ticket + 2 balance",
-          "subtitle": "合计 · 共 3 件",
+          "when": {
+            "any": [
+              "qty:water",
+              "qty:coupon"
+            ]
+          },
           "blocks": [
+            {
+              "kind": "tally",
+              "id": "shop-checkout-total",
+              "units": [
+                {
+                  "id": "[\"item\",\"ticket\"]",
+                  "template": "{amount} ticket",
+                  "scale": 1
+                },
+                {
+                  "id": "[\"currency\",\"balance\"]",
+                  "template": "{amount} balance",
+                  "scale": 100
+                }
+              ],
+              "separator": " + ",
+              "emptyTitle": "购物车",
+              "subtitle": "合计 · 共 {count} 件"
+            },
             {
               "kind": "button",
               "id": "checkout-cart",
               "label": "确认兑换",
               "action": "shop.checkout",
               "style": "primary",
-              "enabled": true,
               "needsLocation": false,
+              "collect": [
+                "qty:water",
+                "qty:coupon"
+              ],
               "payload": {
                 "quote": "fixture-quote"
               },
               "confirm": {
                 "title": "确认兑换这份订单？",
-                "body": "将从背包扣除 2 ticket + 2 balance。",
+                "body": "将从背包扣除 {total}。",
+                "tally": "shop-checkout-total",
                 "confirmLabel": "确认兑换",
                 "cancelLabel": "再想想"
-              }
+              },
+              "enabled": true
             }
           ]
         }
@@ -4469,6 +4485,12 @@
         {
           "kind": "section",
           "id": "shop-cart-screen",
+          "when": {
+            "any": [
+              "qty:water",
+              "qty:coupon"
+            ]
+          },
           "blocks": [
             {
               "kind": "row",
@@ -4482,6 +4504,10 @@
                   "size": "compact",
                   "icon": "back",
                   "answerAsToast": true,
+                  "collect": [
+                    "qty:water",
+                    "qty:coupon"
+                  ],
                   "enabled": true,
                   "needsLocation": false
                 }
@@ -4496,160 +4522,171 @@
               "titleSize": "large",
               "blocks": [
                 {
-                  "kind": "row",
-                  "id": "cart-row-water",
+                  "kind": "section",
+                  "id": "cart-line-water",
+                  "when": {
+                    "any": [
+                      "qty:water"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "cart-row-water",
+                      "blocks": [
+                        {
+                          "kind": "section",
+                          "id": "cart-row-water-summary",
+                          "style": "item",
+                          "title": "水",
+                          "subtitle": "1 ticket",
+                          "blocks": []
+                        },
+                        {
+                          "kind": "stepper",
+                          "id": "qty:water",
+                          "name": "qty:water",
+                          "value": 2,
+                          "max": 99,
+                          "addLabel": "添加 水",
+                          "removeLabel": "减少 水",
+                          "amounts": [
+                            {
+                              "unit": "[\"item\",\"ticket\"]",
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ],
+                      "layout": "trailing",
+                      "swipe": {
+                        "kind": "button",
+                        "id": "swipe-water",
+                        "label": "删除",
+                        "action": "page.set",
+                        "icon": "trash",
+                        "style": "destructive",
+                        "set": {
+                          "field": "qty:water",
+                          "value": 0
+                        },
+                        "enabled": true,
+                        "needsLocation": false,
+                        "answerAsToast": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "section",
+                  "id": "cart-line-coupon",
+                  "when": {
+                    "any": [
+                      "qty:coupon"
+                    ]
+                  },
                   "blocks": [
                     {
                       "kind": "section",
-                      "id": "cart-summary-water",
-                      "style": "item",
-                      "title": "水",
-                      "subtitle": "1 ticket",
-                      "blocks": []
+                      "id": "cart-rule-coupon",
+                      "when": {
+                        "any": [
+                          "qty:water"
+                        ]
+                      },
+                      "blocks": [
+                        {
+                          "kind": "divider",
+                          "id": "cart-divider-coupon"
+                        }
+                      ]
                     },
                     {
                       "kind": "row",
-                      "id": "quantity-water",
+                      "id": "cart-row-coupon",
                       "blocks": [
                         {
-                          "kind": "button",
-                          "id": "remove-water",
-                          "label": "减少 水",
-                          "action": "shop.cart.remove",
-                          "icon": "minus",
-                          "size": "icon",
-                          "answerAsToast": true,
-                          "payload": {
-                            "productId": "water"
-                          },
-                          "enabled": true,
-                          "needsLocation": false
+                          "kind": "section",
+                          "id": "cart-row-coupon-summary",
+                          "style": "item",
+                          "title": "券",
+                          "subtitle": "2 balance",
+                          "blocks": []
                         },
                         {
-                          "kind": "text",
-                          "id": "count-water",
-                          "text": "2",
-                          "style": "count"
-                        },
-                        {
-                          "kind": "button",
-                          "id": "add-water",
-                          "label": "添加 水",
-                          "action": "shop.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "productId": "water"
-                          },
-                          "needsLocation": false
+                          "kind": "stepper",
+                          "id": "qty:coupon",
+                          "name": "qty:coupon",
+                          "value": 1,
+                          "max": 99,
+                          "addLabel": "添加 券",
+                          "removeLabel": "减少 券",
+                          "amounts": [
+                            {
+                              "unit": "[\"currency\",\"balance\"]",
+                              "value": 200
+                            }
+                          ]
                         }
                       ],
-                      "layout": "inline"
-                    }
-                  ],
-                  "layout": "trailing",
-                  "swipe": {
-                    "kind": "button",
-                    "id": "swipe-water",
-                    "label": "删除",
-                    "action": "shop.cart.remove",
-                    "icon": "trash",
-                    "style": "destructive",
-                    "payload": {
-                      "productId": "water",
-                      "all": true
-                    },
-                    "enabled": true,
-                    "needsLocation": false,
-                    "answerAsToast": true
-                  }
-                },
-                {
-                  "kind": "divider",
-                  "id": "cart-divider-coupon"
-                },
-                {
-                  "kind": "row",
-                  "id": "cart-row-coupon",
-                  "blocks": [
-                    {
-                      "kind": "section",
-                      "id": "cart-summary-coupon",
-                      "style": "item",
-                      "title": "券",
-                      "subtitle": "2 balance",
-                      "blocks": []
-                    },
-                    {
-                      "kind": "row",
-                      "id": "quantity-coupon",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "remove-coupon",
-                          "label": "减少 券",
-                          "action": "shop.cart.remove",
-                          "icon": "minus",
-                          "size": "icon",
-                          "answerAsToast": true,
-                          "payload": {
-                            "productId": "coupon"
-                          },
-                          "enabled": true,
-                          "needsLocation": false
+                      "layout": "trailing",
+                      "swipe": {
+                        "kind": "button",
+                        "id": "swipe-coupon",
+                        "label": "删除",
+                        "action": "page.set",
+                        "icon": "trash",
+                        "style": "destructive",
+                        "set": {
+                          "field": "qty:coupon",
+                          "value": 0
                         },
-                        {
-                          "kind": "text",
-                          "id": "count-coupon",
-                          "text": "1",
-                          "style": "count"
-                        },
-                        {
-                          "kind": "button",
-                          "id": "add-coupon",
-                          "label": "添加 券",
-                          "action": "shop.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "productId": "coupon"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
+                        "enabled": true,
+                        "needsLocation": false,
+                        "answerAsToast": true
+                      }
                     }
-                  ],
-                  "layout": "trailing",
-                  "swipe": {
-                    "kind": "button",
-                    "id": "swipe-coupon",
-                    "label": "删除",
-                    "action": "shop.cart.remove",
-                    "icon": "trash",
-                    "style": "destructive",
-                    "payload": {
-                      "productId": "coupon",
-                      "all": true
-                    },
-                    "enabled": true,
-                    "needsLocation": false,
-                    "answerAsToast": true
-                  }
+                  ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "shop-cart-emptied",
+          "when": {
+            "none": [
+              "qty:water",
+              "qty:coupon"
+            ]
+          },
+          "blocks": [
+            {
+              "kind": "text",
+              "id": "shop-cart-empty",
+              "text": "购物车还是空的",
+              "style": "status",
+              "icon": "empty"
+            },
+            {
+              "kind": "button",
+              "id": "shop-back-empty",
+              "label": "继续选购",
+              "action": "shop.catalog",
+              "style": "primary",
+              "collect": [
+                "qty:water",
+                "qty:coupon"
+              ],
+              "enabled": true,
+              "needsLocation": false
             }
           ]
         }
       ]
     },
-    "shopCartGone": {
+    "shopCartEmpty": {
       "shop": "Store",
       "shopCode": "store",
       "heroUrl": "/api/v1/shops/store/hero?v=abc123",
@@ -4657,29 +4694,13 @@
       "publicId": "device",
       "footer": [
         {
-          "kind": "section",
-          "id": "shop-checkout-bar",
-          "style": "card",
-          "title": "购物车",
-          "subtitle": "合计 · 共 1 件",
-          "blocks": [
-            {
-              "kind": "button",
-              "id": "checkout-cart",
-              "label": "确认兑换",
-              "action": "shop.checkout",
-              "style": "primary",
-              "enabled": false,
-              "needsLocation": false,
-              "payload": {},
-              "confirm": {
-                "title": "确认兑换这份订单？",
-                "body": "将从背包扣除 。",
-                "confirmLabel": "确认兑换",
-                "cancelLabel": "再想想"
-              }
-            }
-          ]
+          "kind": "button",
+          "id": "shop-back",
+          "label": "继续选购",
+          "action": "shop.catalog",
+          "style": "primary",
+          "enabled": true,
+          "needsLocation": false
         }
       ],
       "clientNotices": {
@@ -4836,81 +4857,11 @@
       },
       "blocks": [
         {
-          "kind": "section",
-          "id": "shop-cart-screen",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "shop-cart-nav",
-              "blocks": [
-                {
-                  "kind": "button",
-                  "id": "shop-back",
-                  "label": "继续选购",
-                  "action": "shop.catalog",
-                  "size": "compact",
-                  "icon": "back",
-                  "answerAsToast": true,
-                  "enabled": true,
-                  "needsLocation": false
-                }
-              ],
-              "layout": "inline"
-            },
-            {
-              "kind": "section",
-              "id": "shop-basket",
-              "style": "card",
-              "title": "购物车",
-              "titleSize": "large",
-              "blocks": [
-                {
-                  "kind": "row",
-                  "id": "cart-row-gone",
-                  "blocks": [
-                    {
-                      "kind": "section",
-                      "id": "cart-summary-gone",
-                      "style": "item",
-                      "title": "已下架商品",
-                      "subtitle": "移除后才能兑换",
-                      "blocks": []
-                    },
-                    {
-                      "kind": "button",
-                      "id": "drop-gone",
-                      "label": "移除",
-                      "action": "shop.cart.remove",
-                      "size": "compact",
-                      "answerAsToast": true,
-                      "payload": {
-                        "productId": "gone",
-                        "all": true
-                      },
-                      "enabled": true,
-                      "needsLocation": false
-                    }
-                  ],
-                  "layout": "trailing",
-                  "swipe": {
-                    "kind": "button",
-                    "id": "swipe-gone",
-                    "label": "删除",
-                    "action": "shop.cart.remove",
-                    "icon": "trash",
-                    "style": "destructive",
-                    "payload": {
-                      "productId": "gone",
-                      "all": true
-                    },
-                    "enabled": true,
-                    "needsLocation": false,
-                    "answerAsToast": true
-                  }
-                }
-              ]
-            }
-          ]
+          "kind": "text",
+          "id": "shop-cart-empty",
+          "text": "购物车还是空的",
+          "style": "status",
+          "icon": "empty"
         }
       ]
     },
@@ -8445,50 +8396,315 @@
             {
               "id": "code",
               "label": "兑换码",
-              "open": {
-                "view": "redeem"
-              }
+              "blocks": [
+                {
+                  "kind": "input",
+                  "id": "code",
+                  "name": "code",
+                  "placeholder": "兑换码",
+                  "required": true
+                },
+                {
+                  "kind": "button",
+                  "id": "redeem-submit",
+                  "label": "兑换",
+                  "action": "redeem.submit",
+                  "style": "primary",
+                  "collect": [
+                    "code"
+                  ],
+                  "enabled": true,
+                  "needsLocation": false
+                },
+                {
+                  "kind": "links",
+                  "id": "recharge-channels",
+                  "items": [
+                    {
+                      "id": "channel-0",
+                      "label": "店家商城",
+                      "url": "https://example.com/store"
+                    }
+                  ],
+                  "title": "购买兑换码"
+                }
+              ]
             },
             {
               "id": "store",
               "label": "自助购买",
-              "open": {
-                "view": "redeem",
-                "item": "store"
-              }
+              "blocks": [
+                {
+                  "kind": "segments",
+                  "id": "store-sections",
+                  "selected": "all",
+                  "items": [
+                    {
+                      "id": "all",
+                      "label": "全部",
+                      "blocks": [
+                        {
+                          "kind": "section",
+                          "id": "store-section:余额充值",
+                          "title": "余额充值",
+                          "blocks": [
+                            {
+                              "kind": "row",
+                              "id": "row:offer:p50",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "offer:p50",
+                                  "style": "tile",
+                                  "title": "50 元余额",
+                                  "subtitle": "¥50.00",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:p50",
+                                      "name": "qty:p50",
+                                      "value": 0,
+                                      "max": 99,
+                                      "addLabel": "添加 50 元余额",
+                                      "removeLabel": "减少 50 元余额",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 5000
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "section",
+                                  "id": "offer:p100",
+                                  "style": "tile",
+                                  "title": "100 元余额",
+                                  "subtitle": "¥100.00",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:p100",
+                                      "name": "qty:p100",
+                                      "value": 0,
+                                      "max": 99,
+                                      "addLabel": "添加 100 元余额",
+                                      "removeLabel": "减少 100 元余额",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 10000
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "grid"
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "section",
+                          "id": "store-section:通行证",
+                          "title": "通行证",
+                          "blocks": [
+                            {
+                              "kind": "row",
+                              "id": "row:offer:pass",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "offer:pass",
+                                  "style": "tile",
+                                  "title": "月卡",
+                                  "subtitle": "¥199.00 · 已领取过",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:pass",
+                                      "name": "qty:pass",
+                                      "value": 0,
+                                      "max": 0,
+                                      "addLabel": "添加 月卡",
+                                      "removeLabel": "减少 月卡",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 19900
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "grid"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "section:余额充值",
+                      "label": "余额充值",
+                      "blocks": [
+                        {
+                          "kind": "row",
+                          "id": "row:offer:p50",
+                          "blocks": [
+                            {
+                              "kind": "section",
+                              "id": "offer:p50",
+                              "style": "tile",
+                              "title": "50 元余额",
+                              "subtitle": "¥50.00",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:p50",
+                                  "name": "qty:p50",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 50 元余额",
+                                  "removeLabel": "减少 50 元余额",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 5000
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "section",
+                              "id": "offer:p100",
+                              "style": "tile",
+                              "title": "100 元余额",
+                              "subtitle": "¥100.00",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:p100",
+                                  "name": "qty:p100",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 100 元余额",
+                                  "removeLabel": "减少 100 元余额",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 10000
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "layout": "grid"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "section:通行证",
+                      "label": "通行证",
+                      "blocks": [
+                        {
+                          "kind": "row",
+                          "id": "row:offer:pass",
+                          "blocks": [
+                            {
+                              "kind": "section",
+                              "id": "offer:pass",
+                              "style": "tile",
+                              "title": "月卡",
+                              "subtitle": "¥199.00 · 已领取过",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:pass",
+                                  "name": "qty:pass",
+                                  "value": 0,
+                                  "max": 0,
+                                  "addLabel": "添加 月卡",
+                                  "removeLabel": "减少 月卡",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 19900
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "layout": "grid"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "footer": [
+                {
+                  "kind": "section",
+                  "id": "gift-cart-bar",
+                  "style": "card",
+                  "when": {
+                    "any": [
+                      "qty:p50",
+                      "qty:p100",
+                      "qty:pass"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "gift-cart-bar-row",
+                      "blocks": [
+                        {
+                          "kind": "tally",
+                          "id": "gift-cart-total",
+                          "units": [
+                            {
+                              "id": "cny",
+                              "template": "¥{amount}",
+                              "scale": 100,
+                              "decimals": 2
+                            }
+                          ],
+                          "separator": " + ",
+                          "emptyTitle": "¥0.00",
+                          "subtitle": "已选 {count} 件"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "gift-checkout",
+                          "label": "去结算",
+                          "action": "page.open",
+                          "style": "primary",
+                          "size": "compact",
+                          "collect": [
+                            "qty:p50",
+                            "qty:p100",
+                            "qty:pass"
+                          ],
+                          "open": {
+                            "view": "redeem",
+                            "item": "checkout"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "trailing"
+                    }
+                  ]
+                }
+              ]
             }
           ]
-        },
-        {
-          "kind": "input",
-          "id": "code",
-          "name": "code",
-          "placeholder": "兑换码",
-          "required": true
-        },
-        {
-          "kind": "button",
-          "id": "redeem-submit",
-          "label": "兑换",
-          "action": "redeem.submit",
-          "style": "primary",
-          "collect": [
-            "code"
-          ],
-          "enabled": true,
-          "needsLocation": false
-        },
-        {
-          "kind": "links",
-          "id": "recharge-channels",
-          "items": [
-            {
-              "id": "channel-0",
-              "label": "店家商城",
-              "url": "https://example.com/store"
-            }
-          ],
-          "title": "购买兑换码"
         }
       ]
     },
@@ -8656,587 +8872,301 @@
             {
               "id": "code",
               "label": "兑换码",
-              "open": {
-                "view": "redeem"
-              }
-            },
-            {
-              "id": "store",
-              "label": "自助购买",
-              "open": {
-                "view": "redeem",
-                "item": "store"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "segments",
-          "id": "store-sections",
-          "selected": "all",
-          "items": [
-            {
-              "id": "all",
-              "label": "全部",
-              "open": {
-                "view": "redeem",
-                "item": "store"
-              }
-            },
-            {
-              "id": "section:余额充值",
-              "label": "余额充值",
-              "open": {
-                "view": "redeem",
-                "item": "store:余额充值"
-              }
-            },
-            {
-              "id": "section:通行证",
-              "label": "通行证",
-              "open": {
-                "view": "redeem",
-                "item": "store:通行证"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "store-section:余额充值",
-          "title": "余额充值",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "store-row:p50",
               "blocks": [
                 {
-                  "kind": "section",
-                  "id": "offer:p50",
-                  "style": "tile",
-                  "title": "50 元余额",
-                  "subtitle": "¥50.00",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-p50",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "add-p50",
-                          "label": "添加 50 元余额",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p50",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                },
-                {
-                  "kind": "section",
-                  "id": "offer:p100",
-                  "style": "tile",
-                  "title": "100 元余额",
-                  "subtitle": "¥100.00",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-p100",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "add-p100",
-                          "label": "添加 100 元余额",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p100",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                }
-              ],
-              "layout": "grid"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "store-section:通行证",
-          "title": "通行证",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "store-row:pass",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "offer:pass",
-                  "style": "tile",
-                  "title": "月卡",
-                  "subtitle": "¥199.00 · 已领取过",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-pass",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "add-pass",
-                          "label": "添加 月卡",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": false,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "pass",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                }
-              ],
-              "layout": "grid"
-            }
-          ]
-        }
-      ]
-    },
-    "rechargePicked": {
-      "clientNotices": {
-        "TICKET_EXPIRED": {
-          "code": "TICKET_EXPIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "none",
-          "flow": "expired",
-          "title": "本次会话已失效",
-          "body": "请重新碰一下 NFC 或重新扫描二维码。",
-          "actions": []
-        },
-        "LOCATION_REQUIRED": {
-          "code": "LOCATION_REQUIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "需要定位",
-          "body": "此操作需要获取当前位置，请允许定位",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            },
-            {
-              "kind": "settings",
-              "label": "前往设置"
-            }
-          ]
-        },
-        "LOCATION_UNAVAILABLE": {
-          "code": "LOCATION_UNAVAILABLE",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "定位获取失败，请重试",
-          "actions": []
-        },
-        "CLIENT_NETWORK_ERROR": {
-          "code": "CLIENT_NETWORK_ERROR",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "网络连接失败",
-          "actions": []
-        },
-        "CLIENT_OPERATION_FAILED": {
-          "code": "CLIENT_OPERATION_FAILED",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "操作失败",
-          "actions": []
-        },
-        "DEVICE_RESULT_UNKNOWN": {
-          "code": "DEVICE_RESULT_UNKNOWN",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "refresh",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_PENDING": {
-          "code": "OPERATION_PENDING",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_IN_PROGRESS": {
-          "code": "OPERATION_IN_PROGRESS",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "INSUFFICIENT_BALANCE": {
-          "code": "INSUFFICIENT_BALANCE",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "余额不足",
-          "body": "余额不足，请充值后再结账，计费会继续",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "RATE_LIMITED": {
-          "code": "RATE_LIMITED",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "操作过于频繁",
-          "body": "操作过于频繁，请稍后再试",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "POWER_WAIT_TIMEOUT": {
-          "code": "POWER_WAIT_TIMEOUT",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "未检测到开机，请重试",
-          "actions": []
-        }
-      },
-      "shop": "Store",
-      "shopCode": "store",
-      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
-      "resource": "",
-      "publicId": "",
-      "billingActive": false,
-      "offerPasskeySetup": false,
-      "title": "充值",
-      "blocks": [
-        {
-          "kind": "segments",
-          "id": "recharge-tabs",
-          "selected": "store",
-          "items": [
-            {
-              "id": "code",
-              "label": "兑换码",
-              "open": {
-                "view": "redeem"
-              }
-            },
-            {
-              "id": "store",
-              "label": "自助购买",
-              "open": {
-                "view": "redeem",
-                "item": "store"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "segments",
-          "id": "store-sections",
-          "selected": "all",
-          "items": [
-            {
-              "id": "all",
-              "label": "全部",
-              "open": {
-                "view": "redeem",
-                "item": "store"
-              }
-            },
-            {
-              "id": "section:余额充值",
-              "label": "余额充值",
-              "open": {
-                "view": "redeem",
-                "item": "store:余额充值"
-              }
-            },
-            {
-              "id": "section:通行证",
-              "label": "通行证",
-              "open": {
-                "view": "redeem",
-                "item": "store:通行证"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "store-section:余额充值",
-          "title": "余额充值",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "store-row:p50",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "offer:p50",
-                  "style": "tile",
-                  "title": "50 元余额",
-                  "subtitle": "¥50.00",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-p50",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "remove-p50",
-                          "label": "减少 50 元余额",
-                          "action": "gift.cart.remove",
-                          "icon": "minus",
-                          "size": "icon",
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p50",
-                            "item": "store"
-                          },
-                          "enabled": true,
-                          "needsLocation": false
-                        },
-                        {
-                          "kind": "text",
-                          "id": "count-p50",
-                          "text": "2",
-                          "style": "count"
-                        },
-                        {
-                          "kind": "button",
-                          "id": "add-p50",
-                          "label": "添加 50 元余额",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p50",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                },
-                {
-                  "kind": "section",
-                  "id": "offer:p100",
-                  "style": "tile",
-                  "title": "100 元余额",
-                  "subtitle": "¥100.00",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-p100",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "remove-p100",
-                          "label": "减少 100 元余额",
-                          "action": "gift.cart.remove",
-                          "icon": "minus",
-                          "size": "icon",
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p100",
-                            "item": "store"
-                          },
-                          "enabled": true,
-                          "needsLocation": false
-                        },
-                        {
-                          "kind": "text",
-                          "id": "count-p100",
-                          "text": "1",
-                          "style": "count"
-                        },
-                        {
-                          "kind": "button",
-                          "id": "add-p100",
-                          "label": "添加 100 元余额",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": true,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "p100",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                }
-              ],
-              "layout": "grid"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "store-section:通行证",
-          "title": "通行证",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "store-row:pass",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "offer:pass",
-                  "style": "tile",
-                  "title": "月卡",
-                  "subtitle": "¥199.00 · 已领取过",
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "quantity-pass",
-                      "blocks": [
-                        {
-                          "kind": "button",
-                          "id": "add-pass",
-                          "label": "添加 月卡",
-                          "action": "gift.cart.add",
-                          "icon": "plus",
-                          "size": "icon",
-                          "style": "primary",
-                          "enabled": false,
-                          "answerAsToast": true,
-                          "payload": {
-                            "presentId": "pass",
-                            "item": "store"
-                          },
-                          "needsLocation": false
-                        }
-                      ],
-                      "layout": "inline"
-                    }
-                  ]
-                }
-              ],
-              "layout": "grid"
-            }
-          ]
-        }
-      ],
-      "footer": [
-        {
-          "kind": "section",
-          "id": "gift-cart-bar",
-          "style": "card",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "gift-cart-bar-row",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "gift-cart-total",
-                  "style": "item",
-                  "title": "¥200.00",
-                  "subtitle": "已选 3 件",
-                  "blocks": []
+                  "kind": "input",
+                  "id": "code",
+                  "name": "code",
+                  "placeholder": "兑换码",
+                  "required": true
                 },
                 {
                   "kind": "button",
-                  "id": "gift-checkout",
-                  "label": "去结算",
-                  "action": "page.open",
+                  "id": "redeem-submit",
+                  "label": "兑换",
+                  "action": "redeem.submit",
                   "style": "primary",
-                  "size": "compact",
-                  "open": {
-                    "view": "redeem",
-                    "item": "checkout"
-                  },
+                  "collect": [
+                    "code"
+                  ],
                   "enabled": true,
                   "needsLocation": false
                 }
+              ]
+            },
+            {
+              "id": "store",
+              "label": "自助购买",
+              "blocks": [
+                {
+                  "kind": "segments",
+                  "id": "store-sections",
+                  "selected": "all",
+                  "items": [
+                    {
+                      "id": "all",
+                      "label": "全部",
+                      "blocks": [
+                        {
+                          "kind": "section",
+                          "id": "store-section:余额充值",
+                          "title": "余额充值",
+                          "blocks": [
+                            {
+                              "kind": "row",
+                              "id": "row:offer:p50",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "offer:p50",
+                                  "style": "tile",
+                                  "title": "50 元余额",
+                                  "subtitle": "¥50.00",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:p50",
+                                      "name": "qty:p50",
+                                      "value": 0,
+                                      "max": 99,
+                                      "addLabel": "添加 50 元余额",
+                                      "removeLabel": "减少 50 元余额",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 5000
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "section",
+                                  "id": "offer:p100",
+                                  "style": "tile",
+                                  "title": "100 元余额",
+                                  "subtitle": "¥100.00",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:p100",
+                                      "name": "qty:p100",
+                                      "value": 0,
+                                      "max": 99,
+                                      "addLabel": "添加 100 元余额",
+                                      "removeLabel": "减少 100 元余额",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 10000
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "grid"
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "section",
+                          "id": "store-section:通行证",
+                          "title": "通行证",
+                          "blocks": [
+                            {
+                              "kind": "row",
+                              "id": "row:offer:pass",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "offer:pass",
+                                  "style": "tile",
+                                  "title": "月卡",
+                                  "subtitle": "¥199.00 · 已领取过",
+                                  "blocks": [
+                                    {
+                                      "kind": "stepper",
+                                      "id": "qty:pass",
+                                      "name": "qty:pass",
+                                      "value": 0,
+                                      "max": 0,
+                                      "addLabel": "添加 月卡",
+                                      "removeLabel": "减少 月卡",
+                                      "amounts": [
+                                        {
+                                          "unit": "cny",
+                                          "value": 19900
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "grid"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "section:余额充值",
+                      "label": "余额充值",
+                      "blocks": [
+                        {
+                          "kind": "row",
+                          "id": "row:offer:p50",
+                          "blocks": [
+                            {
+                              "kind": "section",
+                              "id": "offer:p50",
+                              "style": "tile",
+                              "title": "50 元余额",
+                              "subtitle": "¥50.00",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:p50",
+                                  "name": "qty:p50",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 50 元余额",
+                                  "removeLabel": "减少 50 元余额",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 5000
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "section",
+                              "id": "offer:p100",
+                              "style": "tile",
+                              "title": "100 元余额",
+                              "subtitle": "¥100.00",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:p100",
+                                  "name": "qty:p100",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 100 元余额",
+                                  "removeLabel": "减少 100 元余额",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 10000
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "layout": "grid"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "section:通行证",
+                      "label": "通行证",
+                      "blocks": [
+                        {
+                          "kind": "row",
+                          "id": "row:offer:pass",
+                          "blocks": [
+                            {
+                              "kind": "section",
+                              "id": "offer:pass",
+                              "style": "tile",
+                              "title": "月卡",
+                              "subtitle": "¥199.00 · 已领取过",
+                              "blocks": [
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:pass",
+                                  "name": "qty:pass",
+                                  "value": 0,
+                                  "max": 0,
+                                  "addLabel": "添加 月卡",
+                                  "removeLabel": "减少 月卡",
+                                  "amounts": [
+                                    {
+                                      "unit": "cny",
+                                      "value": 19900
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "layout": "grid"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ],
-              "layout": "trailing"
+              "footer": [
+                {
+                  "kind": "section",
+                  "id": "gift-cart-bar",
+                  "style": "card",
+                  "when": {
+                    "any": [
+                      "qty:p50",
+                      "qty:p100",
+                      "qty:pass"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "gift-cart-bar-row",
+                      "blocks": [
+                        {
+                          "kind": "tally",
+                          "id": "gift-cart-total",
+                          "units": [
+                            {
+                              "id": "cny",
+                              "template": "¥{amount}",
+                              "scale": 100,
+                              "decimals": 2
+                            }
+                          ],
+                          "separator": " + ",
+                          "emptyTitle": "¥0.00",
+                          "subtitle": "已选 {count} 件"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "gift-checkout",
+                          "label": "去结算",
+                          "action": "page.open",
+                          "style": "primary",
+                          "size": "compact",
+                          "collect": [
+                            "qty:p50",
+                            "qty:p100",
+                            "qty:pass"
+                          ],
+                          "open": {
+                            "view": "redeem",
+                            "item": "checkout"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "trailing"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -9472,7 +9402,9 @@
             "proofs"
           ],
           "payload": {
-            "quote": "fixture-quote"
+            "quote": "fixture-quote",
+            "qty:p50": 2,
+            "qty:p100": 1
           },
           "enabled": true,
           "needsLocation": false
@@ -10836,22 +10768,6 @@
         }
       ]
     },
-    "GIFT_CART_LIMIT": {
-      "code": "GIFT_CART_LIMIT",
-      "level": "info",
-      "durationMs": null,
-      "controlDurationMs": 4000,
-      "display": "dialog",
-      "flow": "none",
-      "title": null,
-      "body": "已达到可购买的数量上限",
-      "actions": [
-        {
-          "kind": "dismiss",
-          "label": "知道了"
-        }
-      ]
-    },
     "INVALID_PAYMENT_PROOF": {
       "code": "INVALID_PAYMENT_PROOF",
       "level": "error",
@@ -11959,22 +11875,6 @@
         }
       ]
     },
-    "GIFT_CART_LIMIT": {
-      "code": "GIFT_CART_LIMIT",
-      "level": "info",
-      "durationMs": null,
-      "controlDurationMs": 4000,
-      "display": "dialog",
-      "flow": "none",
-      "title": null,
-      "body": "You have reached the most you can buy.",
-      "actions": [
-        {
-          "kind": "dismiss",
-          "label": "OK"
-        }
-      ]
-    },
     "INVALID_PAYMENT_PROOF": {
       "code": "INVALID_PAYMENT_PROOF",
       "level": "error",
@@ -13016,17 +12916,6 @@
       ]
     },
     {
-      "code": "GIFT_CART_LIMIT",
-      "body": "已达到可购买的数量上限",
-      "display": "dialog",
-      "presentation": "flow",
-      "page": "door",
-      "action": "door",
-      "notices": [
-        "GIFT_CART_LIMIT"
-      ]
-    },
-    {
       "code": "INVALID_PAYMENT_PROOF",
       "body": "请联系店铺 staff",
       "display": "dialog",
@@ -13788,7 +13677,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-30T00:42:56.808Z",
+    "expiresAt": "2026-11-30T02:06:37.474Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",

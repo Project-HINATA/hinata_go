@@ -40,11 +40,6 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
   }
 }
 
-extension PrismPage {
-  /// The store tab's items are on screen.
-  var showsStore: Bool { allBlocks().contains { $0.id == "store-row:p50" } }
-}
-
 @main struct PrismVisitCheck {
   @MainActor static func main() async throws {
     refuseKeychainDialogs()
@@ -97,7 +92,6 @@ extension PrismPage {
     var htmlOutage = false
     var statusReads = 0, pageReads = 0, identityReads = 0, bindingStatusReads = 0
     var failNextStatusRead = false
-    var failStoreTab = false
     var checkoutCalls = 0, sessionStarts = 0
     var checkoutIds: [String] = []
     var lastReceipt: [String: Any]?
@@ -106,6 +100,7 @@ extension PrismPage {
     // Everything the page's buttons sent, and how the platform answers the next ones.
     var actions: [[String: Any]] = []
     var shopActions: [[String: Any]] = []
+    var lastPageQuery = ""
     /// Replies lost on the way back, and replies saying the same operation is still running.
     var lostReplies = 0, pendingReplies = 0
     var swipeRefused = false
@@ -210,7 +205,6 @@ extension PrismPage {
         empty["blocks"] = [["kind": "text", "id": "bill-empty", "text": "暂无待结账单", "style": "status", "icon": "receipt", "level": "muted"]]
         return empty
       case "redeem":
-        if item == "store" { return PageFixtures.shopPage("rechargeStore") }
         if item == "checkout" { return PageFixtures.shopPage("rechargeCheckout") }
         return PageFixtures.shopPage(redeemed ? "redeemDone" : "redeemForm")
       case "history":
@@ -435,6 +429,7 @@ extension PrismPage {
         let view = queryItems.first(where: { $0.name == "view" })?.value ?? "shop"
         let item = queryItems.first(where: { $0.name == "item" })?.value
         let cursor = queryItems.first(where: { $0.name == "cursor" })?.value
+        lastPageQuery = request.url!.query ?? ""
         if view == "shop" { shopPageReads += 1 }
         if view == "history" { sheetHistoryReads += 1 }
         if htmlOutage { return (503, ["rawHTML": "<html>Service temporarily unavailable</html>"]) }
@@ -450,9 +445,6 @@ extension PrismPage {
           ]])
         }
         if failNextStatusRead && view == "shop" { failNextStatusRead = false; throw URLError(.networkConnectionLost) }
-        if failStoreTab && view == "redeem" && item == "store" {
-          return (503, ["error": ["code": "UNAVAILABLE", "message": "暂时无法读取"]])
-        }
         return ok(makeShopViewPage(view: view, item: item, cursor: cursor))
       case "/api/v1/shops/store/player/action":
         precondition(UUID(uuidString: body["operationId"] as? String ?? "") != nil, "Every shop action carries an operation id")
@@ -520,7 +512,10 @@ extension PrismPage {
       blocks.flatMap { block -> [String] in
         let kind = block["kind"] as! String
         let name = kind == "text" && block["style"] as? String == "status" ? "status" : kind
+        // A tab's content and footer are part of the page, picked or not.
+        let tabs = kind == "segments" ? (block["items"] as? [[String: Any]] ?? []) : []
         return [name] + kinds((block["swipe"] as? [String: Any]).map { [$0] } ?? []) + kinds((block["blocks"] as? [[String: Any]]) ?? [])
+          + tabs.flatMap { kinds(($0["blocks"] as? [[String: Any]]) ?? []) + kinds(($0["footer"] as? [[String: Any]]) ?? []) }
       }
     }
     func name(of block: PrismPageBlock) -> String { String(describing: Mirror(reflecting: block).children.first?.label ?? "\(block)") }
@@ -590,7 +585,15 @@ extension PrismPage {
     // A cart row's delete is a button the page can find, though it is only drawn by swiping.
     let decodedCart = try decodePage(PageFixtures.page("shopCart"))
     let swipe = decodedCart.button(id: "swipe-water")
-    precondition(swipe?.action == "shop.cart.remove" && swipe?.icon == "trash" && swipe?.style == "destructive")
+    precondition(swipe?.action == "page.set" && swipe?.set?.field == "qty:water" && swipe?.set?.value == 0)
+    precondition(swipe?.icon == "trash" && swipe?.style == "destructive")
+    // The cart adds up on the phone, and a line taken out leaves nothing to redeem.
+    var cartValues = decodedCart.reconciledValues(from: [:])
+    precondition(decodedCart.shownFooter(values: cartValues).map(\.id) == ["shop-checkout-bar"])
+    let confirmBody = decodedCart.confirmBody(decodedCart.button(id: "checkout-cart")!.confirm!, values: cartValues)
+    precondition(!confirmBody.contains("{total}"), "\(confirmBody)")
+    for (id, value) in cartValues { if case .number = value { cartValues[id] = .number(0) } }
+    precondition(decodedCart.shownFooter(values: cartValues).isEmpty)
     precondition(decodedCart.button(id: "shop-back")?.icon == "back")
     precondition(decodedCart.allBlocks().contains { if case .section(let section) = $0 { return section.titleSize == "large" }; return false })
     precondition(swipe?.answerAsToast == true && decodedCart.button(id: "checkout-cart")?.answerAsToast == nil)
@@ -606,12 +609,26 @@ extension PrismPage {
     precondition(PrismSwipe.settle(travel: 150, velocity: 3000, width: 360) == .open)
     precondition(PrismSwipe.settle(travel: commit, velocity: 0, width: 360) == .run)
 
-    // The recharge sheet is made of preset blocks; the cart's receipts must work as a form field.
+    // The recharge sheet is made of preset blocks: both tabs arrive together and the phone counts.
     let decodedStore = try decodePage(PageFixtures.shopPage("rechargeStore"))
     precondition(decodedStore.allBlocks().contains { if case .row(let row) = $0 { return row.layout == "grid" }; return false })
     precondition(decodedStore.allBlocks().contains { if case .section(let section) = $0 { return section.style == "tile" }; return false })
-    let decodedPicked = try decodePage(PageFixtures.shopPage("rechargePicked"))
-    precondition(decodedPicked.button(id: "gift-checkout")?.open == PrismPageTarget(view: "redeem", item: "checkout"))
+    var held = decodedStore.reconciledValues(from: [:])
+    precondition(held["recharge-tabs"] == .string("store") && held["store-sections"] == .string("all") && held["qty:p50"] == .number(0))
+    precondition(decodedStore.shownFooter(values: held).isEmpty && !decodedStore.needsFullSheet(values: held))
+    held["qty:p50"] = .number(2); held["qty:p100"] = .number(1); held["qty:pass"] = .number(9)
+    held = decodedStore.reconciledValues(from: held)
+    precondition(held["qty:pass"] == .number(0), "Nothing goes past what may be held")
+    precondition(decodedStore.shownFooter(values: held).map(\.id) == ["gift-cart-bar"] && decodedStore.needsFullSheet(values: held))
+    var elsewhere = held; elsewhere["recharge-tabs"] = .string("code")
+    precondition(decodedStore.shownFooter(values: elsewhere).isEmpty, "The cart's bar belongs to the store tab")
+    let tally = decodedStore.allBlocks().compactMap { if case .tally(let tally) = $0 { return tally }; return nil }.first!
+    let total = decodedStore.total(of: tally, values: held)
+    // An item listed under two tabs is one quantity, counted once.
+    precondition(total.title == "¥200.00" && total.subtitle == "已选 3 件", "\(total)")
+    precondition(PrismPage.amountText(250, scale: 100, decimals: nil) == "2.5" && PrismPage.amountText(300, scale: 1, decimals: nil) == "300")
+    let checkoutTarget = decodedStore.target(for: decodedStore.button(id: "gift-checkout")!, values: held)
+    precondition(checkoutTarget == PrismPageTarget(view: "redeem", item: "checkout", values: ["qty:p50": 2, "qty:p100": 1, "qty:pass": 0]))
     let decodedConfirm = try decodePage(PageFixtures.shopPage("rechargeCheckout"))
     let purchase = decodedConfirm.button(id: "gift-purchase")!
     let unpicked = decodedConfirm.reconciledValues(from: [:])
@@ -624,12 +641,12 @@ extension PrismPage {
     precondition(decodedDone.button(id: "receipt-close")?.action == "sheet.close")
     // Redeeming and buying end on one receipt: the same blocks, whichever way it was paid for.
     let decodedRedeemed = try decodePage(PageFixtures.shopPage("redeemDone"))
-    precondition(decodedRedeemed.allBlocks().map(\.id) == decodedDone.allBlocks().map(\.id) && decodedRedeemed.needsFullSheet)
+    precondition(decodedRedeemed.allBlocks().map(\.id) == decodedDone.allBlocks().map(\.id) && decodedRedeemed.needsFullSheet(values: [:]))
     precondition(decodedDone.hidesBack == true && decodedConfirm.hidesBack == nil)
     // Only a bill's footer may sit over a half-height sheet.
-    precondition(decodedConfirm.needsFullSheet && decodedDone.needsFullSheet && !decodedStore.needsFullSheet)
+    precondition(decodedConfirm.needsFullSheet(values: [:]) && decodedDone.needsFullSheet(values: [:]))
     let billSheet = try decodePage(PageFixtures.shopPage("billSheet"))
-    precondition(billSheet.footer?.isEmpty == false && !billSheet.needsFullSheet)
+    precondition(billSheet.footer?.isEmpty == false && !billSheet.needsFullSheet(values: [:]))
 
     let decodedCelebration = try JSONDecoder().decode(PrismPageCelebration.self, from: JSONSerialization.data(withJSONObject: PageFixtures.celebration))
     precondition(decodedCelebration == PrismPageCelebration(title: "结账成功", subtitle: "计费已结束，离店前无需再做其他操作。", effect: "checkout"))
@@ -830,18 +847,15 @@ extension PrismPage {
     await model.pressSheet(redeemBtn, collected: ["code": "GOOD"])
     precondition(redeemCalls == 2 && model.sheetPage?.button(id: "receipt-close")?.action == "sheet.close")
     redeemed = false
-    // A tab replaces what the level shows; checking out drills in; coming back keeps the tab.
+    // Checking out drills in with the quantities, which is the one read the cart makes.
     await model.openAccountSheet(view: "redeem")
-    await model.replaceSheetTarget(PrismPageTarget(view: "redeem", item: "store"))
-    precondition(model.sheetStack == [PrismPageTarget(view: "redeem")], "A tab must not drill into the sheet")
-    precondition(model.sheetPage?.showsStore == true && model.sheetPage(for: PrismPageTarget(view: "redeem")) != nil)
-    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "checkout"))
+    let checkout = PrismPageTarget(view: "redeem", item: "checkout", values: ["qty:p50": 2])
+    await model.openSheetTarget(checkout)
     precondition(model.sheetStack.count == 2 && model.sheetPage?.title == "确认购买")
+    precondition(lastPageQuery.contains("values="), "The quantities go with the read")
     await model.popSheetTarget()
-    precondition(model.sheetPage?.showsStore == true)
-    await model.reloadAccountSheet()
-    precondition(model.sheetPage?.showsStore == true, "Reading again must read the tab picked")
-    await model.openSheetTarget(PrismPageTarget(view: "redeem", item: "checkout"))
+    precondition(model.sheetStack == [PrismPageTarget(view: "redeem")])
+    await model.openSheetTarget(checkout)
     // A picture far longer than any defaults key still submits once, under one operation id.
     let picture = "data:image/png;base64," + String(repeating: "A", count: 1_000_000)
     await model.pressSheet(model.sheetPage!.button(id: "gift-purchase")!, collected: ["proofs": [picture, picture + "B"]])
@@ -851,27 +865,6 @@ extension PrismPage {
     precondition(purchaseSent["action"] as? String == "gift.purchase" && purchasePayload?["quote"] as? String == "fixture-quote")
     precondition(purchasePayload?["proofs"] as? [String] == [picture, picture + "B"])
     precondition(UserDefaults.standard.dictionaryRepresentation().keys.allSatisfy { $0.count < 1_000 })
-    await model.openAccountSheet(view: "redeem")
-    precondition(model.sheetPage?.showsStore != true, "Reopening starts at the first tab")
-    // A tab is the picked one at once, the page is never put into loading under it, and a read that
-    // fails leaves the level on the tab it shows.
-    var dimmed = false
-    var tabsPicked: [PrismPageTarget] = []
-    let watchLoading = model.$sheetLoading.dropFirst().sink { if $0 { dimmed = true } }
-    let watchPending = model.$sheetPendingTab.dropFirst().sink { if let tab = $0 { tabsPicked.append(tab) } }
-    let storeTab = PrismPageTarget(view: "redeem", item: "store")
-    failStoreTab = true
-    await model.replaceSheetTarget(storeTab)
-    precondition(model.sheetPendingTab == nil && model.sheetPage?.showsStore != true && model.sheetError != nil)
-    failStoreTab = false
-    await model.reloadAccountSheet()
-    precondition(model.sheetPage?.showsStore != true && model.sheetPage?.button(id: "redeem-submit") != nil,
-                 "A refused tab must not be what reading again reads")
-    dimmed = false
-    await model.replaceSheetTarget(storeTab)
-    precondition(!dimmed && tabsPicked == [storeTab, storeTab] && model.sheetPendingTab == nil)
-    precondition(model.sheetPage?.showsStore == true && model.sheetError == nil)
-    watchLoading.cancel(); watchPending.cancel()
     await model.openAccountSheet(view: "bill")
     let sheetCheckout = model.sheetPage!.allBlocks().compactMap { if case .button(let b) = $0, b.id == "checkout" { return b }; return nil }.first!
     await model.pressSheet(sheetCheckout)

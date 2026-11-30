@@ -43,6 +43,7 @@ extension EnvironmentValues {
 struct ClipSectionBlock: View {
   @Environment(\.prismInFooter) private var inFooter
   @Environment(\.prismInCard) private var inCard
+  @Environment(\.prismInSheet) private var inSheet
   let section: PrismPageSection
   let depth: Int
   let context: ClipPageContext
@@ -80,18 +81,19 @@ struct ClipSectionBlock: View {
     if isCard {
       let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
       // A floating card has to stand off the cards that scroll under it.
-      content.padding(20).background {
-        ZStack {
-          // A card's fill lets what is behind through; over scrolling content it needs a backing.
-          if inFooter { shape.fill(.regularMaterial).shadow(color: .black.opacity(0.14), radius: 15, y: 6) }
-          shape.fill(prismCardFill)
-        }
+      if inFooter {
+        // A floating card is a control surface: glass, which also blurs what scrolls under it.
+        content.padding(20).clipGlass(shape, interactive: false)
+      } else {
+        content.padding(20).background(prismCardFill, in: shape)
       }
-      .overlay { if inFooter { shape.strokeBorder(Color.primary.opacity(0.07)) } }
     } else if isTile {
       let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
       content.padding(12).frame(maxHeight: .infinity, alignment: .top)
-        .background(Color.primary.opacity(0.03), in: shape)
+        .background {
+          // A card of its own on the page, and a shallow one inside a sheet or another card.
+          if inSheet || inCard { shape.fill(Color.primary.opacity(0.03)) } else { shape.fill(prismCardFill) }
+        }
         .overlay { shape.strokeBorder(Color.primary.opacity(0.07)) }
     } else {
       content
@@ -154,6 +156,11 @@ extension Notification.Name {
   fileprivate static let prismRowSwiping = Notification.Name("prismRowSwiping")
 }
 
+/// Cuts a swiped row off at its sides only: above and below, its controls' glass casts a shadow.
+private struct PrismRowEdges: Shape {
+  func path(in rect: CGRect) -> Path { Path(rect.insetBy(dx: 0, dy: -24)) }
+}
+
 /// A row with an action behind it, uncovered by swiping the row towards its start.
 private struct ClipSwipeRow<Content: View>: View {
   @Environment(\.prismInCard) private var inCard
@@ -188,7 +195,7 @@ private struct ClipSwipeRow<Content: View>: View {
       .background(GeometryReader { proxy in
         Color.clear.onChange(of: proxy.size.width, initial: true) { width = proxy.size.width }
       })
-      .clipped()
+      .clipShape(PrismRowEdges())
       .padding(.horizontal, -bleed).padding(.vertical, -6)
       // A tap in the hand when letting go starts to mean running it.
       .sensoryFeedback(.impact(weight: .medium), trigger: state.armed) { _, armed in armed && !running }
@@ -215,7 +222,7 @@ private struct ClipSwipeRow<Content: View>: View {
       .frame(width: room, alignment: armed ? .leading : .center)
       .frame(maxHeight: .infinity)
       .foregroundStyle(.white)
-      .background(action.style == "destructive" ? Color.red : Color.blue, in: shape)
+      .clipGlass(shape, tint: action.style == "destructive" ? .red : .blue)
       .clipShape(shape)
       .contentShape(shape)
     }
@@ -256,6 +263,12 @@ private struct ClipSwipeRow<Content: View>: View {
   private func run() {
     // Something else under way: leave the button showing, to be pressed again.
     guard usable else { move(to: PrismSwipe.open); return }
+    // Setting a quantity is done here, at once.
+    if let set = action.set {
+      move(to: 0)
+      withAnimation(Self.settling) { context.setValue(set.field, .number(Double(set.value))) }
+      return
+    }
     let collected = context.page.collectedPayload(for: action, values: context.values)
     withAnimation(Self.settling) { running = true }
     Task {
@@ -519,21 +532,76 @@ struct ClipStatusBlock: View {
 /// Tabs over what is shown. Picking one reads it in place of the current level.
 struct ClipSegmentsBlock: View {
   let segments: PrismPageSegments
+  let depth: Int
   let context: ClipPageContext
 
-  /// A tab being read is already the picked one; the page under it changes when it arrives.
-  private var shown: String {
-    context.pendingTab.flatMap { target in segments.items.first { $0.open == target }?.id } ?? segments.selected
+  var body: some View {
+    let shown = context.page.pickedTab(segments, values: context.values)
+    VStack(alignment: .leading, spacing: 24) {
+      ClipSegmentedControl(
+        segments: segments.items.map { ClipSegment(id: $0.id, label: $0.label) },
+        selected: shown?.id ?? segments.selected
+      ) { context.setValue(segments.id, .string($0)) }
+      // Already here: picking a tab reads nothing.
+      if let shown { ClipPageBlockList(blocks: shown.blocks, depth: depth + 1, context: context) }
+    }
   }
+}
+
+/// A round add button which grows into "− count +". Changing it asks nobody.
+struct ClipStepperBlock: View {
+  let stepper: PrismPageStepper
+  let context: ClipPageContext
 
   var body: some View {
-    ClipSegmentedControl(
-      segments: segments.items.map { ClipSegment(id: $0.id, label: $0.label) },
-      selected: shown,
-      enabled: !context.busy
-    ) { id in
-      if id != shown, let item = segments.items.first(where: { $0.id == id }) { context.replaceTarget?(item.open) }
+    let held = context.page.quantity(of: stepper.id, in: context.values)
+    HStack(spacing: 6) {
+      if held > 0 {
+        button("minus", label: stepper.removeLabel, primary: false, usable: true) { set(held - 1) }
+        Text(verbatim: String(held))
+          .font(.body.weight(.semibold).monospacedDigit())
+          .frame(minWidth: 28)
+          .contentTransition(.numericText())
+      }
+      button("plus", label: stepper.addLabel, primary: true, usable: held < stepper.max) { set(held + 1) }
     }
+    .fixedSize(horizontal: true, vertical: false)
+    .animation(.snappy, value: held)
+    .sensoryFeedback(.selection, trigger: held)
+  }
+
+  private func set(_ quantity: Int) { context.setValue(stepper.id, .number(Double(quantity))) }
+
+  private func button(_ symbol: String, label: String, primary: Bool, usable: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: symbol)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(primary ? Color.white : Color.primary)
+        .frame(width: 36, height: 36)
+        .clipGlass(Circle(), tint: primary ? .blue : nil)
+        // A 36-point circle with a 44-point touch target.
+        .contentShape(Rectangle().inset(by: -4))
+    }
+    .buttonStyle(.plain)
+    .opacity(usable ? 1 : 0.35)
+    .disabled(context.busy || !usable)
+    .accessibilityLabel(Text(verbatim: label))
+  }
+}
+
+/// What the page's quantities add up to, drawn like the text of one entry.
+struct ClipTallyBlock: View {
+  let tally: PrismPageTally
+  let context: ClipPageContext
+
+  var body: some View {
+    let total = context.page.total(of: tally, values: context.values)
+    VStack(alignment: .leading, spacing: 4) {
+      Text(verbatim: total.title).font(.headline).contentTransition(.numericText())
+      if let subtitle = total.subtitle { Text(verbatim: subtitle).font(.subheadline).foregroundStyle(.secondary) }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .animation(.snappy, value: total.title)
   }
 }
 
@@ -674,6 +742,17 @@ private struct ClipQrChoices: View {
   }
 
   var body: some View {
+    // Pills that fit are left unclipped: a scroll view and its fade would cut their glass off square.
+    ViewThatFits(in: .vertical) {
+      VStack(spacing: 6) { ForEach(items) { pill($0) } }
+      scrolling
+    }
+    .frame(maxHeight: .infinity)
+    .animation(.snappy, value: selected)
+    .sensoryFeedback(.selection, trigger: selected)
+  }
+
+  private var scrolling: some View {
     ScrollViewReader { reader in
       ScrollView(.vertical, showsIndicators: false) {
         VStack(spacing: 6) {
@@ -698,8 +777,6 @@ private struct ClipQrChoices: View {
       .scrollBounceBehavior(.basedOnSize)
       .onChange(of: selected) { withAnimation(.snappy) { reader.scrollTo(selected) } }
     }
-    .animation(.snappy, value: selected)
-    .sensoryFeedback(.selection, trigger: selected)
   }
 
   private func pill(_ item: PrismPageQr.Item) -> some View {
@@ -714,8 +791,7 @@ private struct ClipQrChoices: View {
       }
       .frame(maxWidth: .infinity, minHeight: 40)
       .foregroundStyle(on ? Color.white : Color.primary)
-      .background(on ? tint : Color.clear, in: Capsule())
-      .overlay(Capsule().strokeBorder(Color.primary.opacity(on ? 0 : 0.15)))
+      .clipGlass(Capsule(), tint: on ? tint : nil)
       .contentShape(Capsule())
     }
     .buttonStyle(.plain)

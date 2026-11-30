@@ -25,12 +25,8 @@ struct ClipPageContext {
   let inlineNoticeAnchor: String
   let noticeAboveButton: Bool
   let openTarget: ((PrismPageTarget) -> Void)?
-  /// Shows a target in place of the current level, for tabs.
-  let replaceTarget: ((PrismPageTarget) -> Void)?
   /// Closes the sheet the page is in.
   let closeSheet: (() -> Void)?
-  /// The tab picked and still being read.
-  let pendingTab: PrismPageTarget?
   let loadMore: ((String, PrismPageTarget) -> Void)?
   let loadingMoreId: String?
   /// Loading more of a list failed: shown at that list's button, where the player is looking.
@@ -41,7 +37,9 @@ struct ClipPageContext {
   let soleBlockId: String?
 
   func shows(_ block: PrismPageBlock) -> Bool {
-    soleBlockId.map { block.contains(id: $0) } ?? true
+    // A section a quantity hides takes no room at all.
+    if case .section(let section) = block, !page.isShown(section.when, values: values) { return false }
+    return soleBlockId.map { block.contains(id: $0) } ?? true
   }
 }
 
@@ -90,7 +88,7 @@ struct ClipPage: View {
         }
       }
     } message: { button in
-      if let confirm = button.confirm { Text(verbatim: confirm.body) }
+      if let confirm = button.confirm { Text(verbatim: page.confirmBody(confirm, values: context.values)) }
     }
   }
 }
@@ -103,7 +101,9 @@ struct ClipPageFooter: View {
   var sheetMode = false
 
   var body: some View {
-    if let footer = page.footer, !footer.isEmpty {
+    // The page's own footer and the picked tabs', without what a quantity hides.
+    let footer = page.shownFooter(values: page.reconciledValues(from: form.values))
+    if !footer.isEmpty {
       let context = makeClipPageContext(page: page, form: form, model: model, sheetMode: sheetMode, noticeAboveButton: true)
       if context.inlineNotice?.presentation != "page" {
         VStack(spacing: 12) { ClipPageBlockList(blocks: footer, depth: 0, context: context) }
@@ -153,9 +153,7 @@ private func makeClipPageContext(
     inlineNoticeAnchor: sheetMode ? model.sheetInlineNoticeAnchor : model.inlineNoticeAnchor,
     noticeAboveButton: noticeAboveButton,
     openTarget: sheetMode ? { target in Task { await model.openSheetTarget(target) } } : nil,
-    replaceTarget: sheetMode ? { target in Task { await model.replaceSheetTarget(target) } } : nil,
     closeSheet: sheetMode ? { model.closeAccountSheet() } : nil,
-    pendingTab: sheetMode ? model.sheetPendingTab : nil,
     loadMore: sheetMode ? { id, target in Task { await model.loadMoreSheetList(blockId: id, target: target) } } : nil,
     loadingMoreId: sheetMode ? model.sheetLoadingMoreId : nil,
     loadMoreError: sheetMode ? model.sheetLoadMoreError : nil,
@@ -206,7 +204,9 @@ struct ClipPageBlockView: View {
     case .upload(let upload): ClipUploadBlock(upload: upload, context: context).id(upload.id)
     case .copy(let copy): ClipCopyBlock(copy: copy)
     case .links(let links): ClipLinksBlock(links: links)
-    case .segments(let segments): ClipSegmentsBlock(segments: segments, context: context)
+    case .segments(let segments): ClipSegmentsBlock(segments: segments, depth: depth, context: context)
+    case .stepper(let stepper): ClipStepperBlock(stepper: stepper, context: context)
+    case .tally(let tally): ClipTallyBlock(tally: tally, context: context)
     case .consent(let id, let text): ClipConsentBlock(id: id, text: text, context: context)
     case .button(let button): ClipButtonBlock(button: button, context: context)
     case .signin(let signIn): ClipSignInButtons(methods: signIn.methods)

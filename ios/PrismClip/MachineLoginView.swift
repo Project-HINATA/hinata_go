@@ -79,7 +79,7 @@ struct MachineLoginView: View {
       && !model.cardsLoadFailed
       && model.inlineNotice?.presentation != "page"
       && [.ready, .locating, .sending].contains(model.state)
-      && !(model.page?.footer ?? []).isEmpty
+      && !(model.page.map { $0.shownFooter(values: $0.reconciledValues(from: pageForm.values)) } ?? []).isEmpty
   }
 
   /// Room under the content: the main footer lies over the end of the page.
@@ -486,11 +486,21 @@ private struct ClipSizedAccountSheet: View {
 
   var body: some View {
     ClipAccountSheet(tab: tab)
+      // The level on screen says when it needs the room: what its footer shows follows the quantities.
+      .environment(\.prismSheetNeedsRoom, { detent = .large })
       .presentationDetents([.medium, .large], selection: $detent)
       .presentationDragIndicator(.visible)
-      .onChange(of: model.sheetPage?.needsFullSheet == true, initial: true) { _, needsRoom in
-        if needsRoom { detent = .large }
-      }
+  }
+}
+
+private struct PrismSheetNeedsRoomKey: EnvironmentKey {
+  static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+  var prismSheetNeedsRoom: () -> Void {
+    get { self[PrismSheetNeedsRoomKey.self] }
+    set { self[PrismSheetNeedsRoomKey.self] = newValue }
   }
 }
 
@@ -599,13 +609,17 @@ private struct ClipAccountSheet: View {
 private struct ClipAccountContent: View {
   @EnvironmentObject private var model: MachineLoginViewModel
   let target: PrismPageTarget
+  @Environment(\.prismSheetNeedsRoom) private var needsFullSheet
   @StateObject private var form = ClipPageFormState()
   private let horizontalPadding: CGFloat = 24
 
   private var page: PrismPage? { model.sheetPage(for: target) }
 
+  private var shownValues: [String: PrismPageValue] { page?.reconciledValues(from: form.values) ?? [:] }
+
   private var hasFooter: Bool {
-    !model.checkoutCelebrating && model.sheetInlineNotice?.presentation != "page" && !(page?.footer ?? []).isEmpty
+    !model.checkoutCelebrating && model.sheetInlineNotice?.presentation != "page"
+      && !(page?.shownFooter(values: shownValues) ?? []).isEmpty
   }
 
   var body: some View {
@@ -664,6 +678,9 @@ private struct ClipAccountContent: View {
         .animation(.easeInOut(duration: 0.2), value: model.sheetInlineNotice)
     }
     .modifier(NoticeAlert(model: model, hidden: model.sheetStack.last != target))
+    .onChange(of: model.sheetStack.last == target && page?.needsFullSheet(values: shownValues) == true, initial: true) { _, needsRoom in
+      if needsRoom { needsFullSheet() }
+    }
   }
 }
 

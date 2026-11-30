@@ -253,9 +253,9 @@ struct ClipUploadBlock: View {
         problem = nil
         context.setValue(upload.id, .strings(pictures.filter { $0 != url }))
       } label: {
-        Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
-          .frame(width: 24, height: 24)
-          .background(.black.opacity(0.55), in: Circle())
+        Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(.primary)
+          .frame(width: 26, height: 26)
+          .clipGlass(Circle())
           .padding(4)
           .contentShape(Rectangle())
       }
@@ -272,7 +272,7 @@ struct ClipUploadBlock: View {
           if reading { ProgressView() } else { Image(systemName: "plus").font(.title2).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(shape.strokeBorder(Color.primary.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
+        .clipGlass(shape)
         .contentShape(shape)
       }
     }

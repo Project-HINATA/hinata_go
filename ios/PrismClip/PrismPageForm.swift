@@ -11,6 +11,8 @@ extension PrismPage {
       case .select(let select): ids.insert(select.id)
       case .toggle(let toggle): ids.insert(toggle.id)
       case .upload(let upload): ids.insert(upload.id)
+      case .stepper(let stepper): ids.insert(stepper.id)
+      case .segments(let segments): ids.insert(segments.id)
       case .consent(let id, _): ids.insert(id)
       default: break
       }
@@ -38,6 +40,15 @@ extension PrismPage {
         guard next[upload.id] == nil else { continue }
         if case .strings(let pictures) = existing[upload.id] { next[upload.id] = .strings(pictures) }
         else { next[upload.id] = .strings([]) }
+      case .stepper(let stepper):
+        guard next[stepper.id] == nil else { continue }
+        let held: Int
+        if case .number(let n) = existing[stepper.id] { held = Int(n) } else { held = stepper.value }
+        next[stepper.id] = .number(Double(Swift.max(0, Swift.min(stepper.max, held))))
+      case .segments(let segments):
+        guard next[segments.id] == nil else { continue }
+        if case .string(let s) = existing[segments.id], segments.items.contains(where: { $0.id == s }) { next[segments.id] = .string(s) }
+        else { next[segments.id] = .string(segments.selected) }
       case .consent(let id, _):
         guard next[id] == nil else { continue }
         if case .bool(let b) = existing[id] { next[id] = .bool(b) }
@@ -57,6 +68,95 @@ extension PrismPage {
   func stringsValue(for id: String, in values: [String: PrismPageValue]) -> [String] {
     if case .strings(let s) = values[id] { return s }
     return []
+  }
+
+  /// How many a stepper holds.
+  func quantity(of id: String, in values: [String: PrismPageValue]) -> Int {
+    if case .number(let n) = values[id] { return Int(n) }
+    return 0
+  }
+
+  func isShown(_ when: PrismPageWhen?, values: [String: PrismPageValue]) -> Bool {
+    guard let when else { return true }
+    if let any = when.any { return any.contains { quantity(of: $0, in: values) > 0 } }
+    return (when.none ?? []).allSatisfy { quantity(of: $0, in: values) <= 0 }
+  }
+
+  /// The tab on screen: the one picked, or the first when the pick is not among them.
+  func pickedTab(_ segments: PrismPageSegments, values: [String: PrismPageValue]) -> PrismPageSegments.Item? {
+    let picked: String
+    if case .string(let s) = values[segments.id] { picked = s } else { picked = segments.selected }
+    return segments.items.first { $0.id == picked } ?? segments.items.first
+  }
+
+  /// The footer on screen: the page's own, then those of the picked tabs, without what its condition
+  /// hides. The same rule as the web's `shownFooter`.
+  func shownFooter(values: [String: PrismPageValue]) -> [PrismPageBlock] {
+    var out = footer ?? []
+    func visit(_ items: [PrismPageBlock], depth: Int) {
+      guard depth < PrismPage.maxDepth else { return }
+      for block in items {
+        switch block {
+        case .section(let section) where isShown(section.when, values: values): visit(section.blocks, depth: depth + 1)
+        case .row(let row): visit(row.blocks, depth: depth + 1)
+        case .segments(let segments):
+          guard let tab = pickedTab(segments, values: values) else { continue }
+          out += tab.footer ?? []
+          visit(tab.blocks, depth: depth + 1)
+        default: break
+        }
+      }
+    }
+    visit(blocks, depth: 0)
+    return out.filter { if case .section(let section) = $0 { return isShown(section.when, values: values) }; return true }
+  }
+
+  /// What a tally says now. Each stepper counts once, however many tabs list it.
+  func total(of tally: PrismPageTally, values: [String: PrismPageValue]) -> (title: String, subtitle: String?) {
+    var steppers: [String: PrismPageStepper] = [:]
+    for block in allBlocks() { if case .stepper(let stepper) = block { steppers[stepper.id] = stepper } }
+    var sums: [String: Int] = [:]
+    var count = 0
+    for stepper in steppers.values {
+      let held = quantity(of: stepper.id, in: values)
+      count += held
+      for amount in stepper.amounts ?? [] { sums[amount.unit, default: 0] += amount.value * held }
+    }
+    let parts = tally.units.compactMap { unit -> String? in
+      guard let sum = sums[unit.id], sum != 0 else { return nil }
+      return unit.template.replacingOccurrences(of: "{amount}", with: PrismPage.amountText(sum, scale: unit.scale, decimals: unit.decimals))
+    }
+    return (parts.isEmpty ? tally.emptyTitle : parts.joined(separator: tally.separator),
+            tally.subtitle?.replacingOccurrences(of: "{count}", with: String(count)))
+  }
+
+  /// Exactly `decimals` places when given, and no trailing zeros otherwise.
+  static func amountText(_ minor: Int, scale: Int, decimals: Int?) -> String {
+    let value = Double(minor) / Double(Swift.max(1, scale))
+    if let decimals { return String(format: "%.\(decimals)f", value) }
+    var text = String(format: "%.6f", value)
+    while text.hasSuffix("0") { text.removeLast() }
+    if text.hasSuffix(".") { text.removeLast() }
+    return text
+  }
+
+  /// A confirmation's body, `{total}` filled with what its tally adds up to now.
+  func confirmBody(_ confirm: PrismPageButton.Confirm, values: [String: PrismPageValue]) -> String {
+    for block in allBlocks() {
+      if case .tally(let tally) = block, tally.id == confirm.tally {
+        return confirm.body.replacingOccurrences(of: "{total}", with: total(of: tally, values: values).title)
+      }
+    }
+    return confirm.body
+  }
+
+  /// Where a button with `open` goes, with the quantities it collects.
+  func target(for button: PrismPageButton, values: [String: PrismPageValue]) -> PrismPageTarget? {
+    guard var target = button.open else { return nil }
+    if button.collect?.isEmpty == false {
+      target.values = collectedPayload(for: button, values: values).compactMapValues { $0 as? Int }
+    }
+    return target
   }
 
   func boolValue(for id: String, in values: [String: PrismPageValue]) -> Bool {
@@ -125,6 +225,11 @@ extension PrismPage {
       case .upload(let upload):
         let key = upload.name.flatMap { $0.isEmpty ? nil : $0 } ?? upload.id
         out[key] = stringsValue(for: upload.id, in: values)
+      case .stepper(let stepper):
+        let key = stepper.name.flatMap { $0.isEmpty ? nil : $0 } ?? stepper.id
+        out[key] = quantity(of: stepper.id, in: values)
+      case .segments(let segments):
+        out[segments.id] = pickedTab(segments, values: values)?.id ?? segments.selected
       case .consent(let cid, _):
         if case .bool(let b) = values[cid] { out[cid] = b }
         else { out[cid] = false }

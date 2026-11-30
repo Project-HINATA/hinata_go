@@ -77,6 +77,31 @@ struct ClipActionModifier: ViewModifier {
   }
 }
 
+/// Liquid Glass in `shape`, tinted for a prominent control. Before iOS 26 it is the tint itself, or a
+/// blurring material.
+struct ClipGlassModifier<S: Shape>: ViewModifier {
+  let shape: S
+  var tint: Color? = nil
+  /// Whether it answers touches, as a control's glass does.
+  var interactive = true
+
+  @ViewBuilder func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+    } else if let tint {
+      content.background(tint, in: shape)
+    } else {
+      content.background(.regularMaterial, in: shape).shadow(color: .black.opacity(0.1), radius: 10, y: 4)
+    }
+  }
+}
+
+extension View {
+  func clipGlass<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = true) -> some View {
+    modifier(ClipGlassModifier(shape: shape, tint: tint, interactive: interactive))
+  }
+}
+
 /// `style: "capsule"`: a small button sized to its label.
 struct ClipCapsuleStyle: ViewModifier {
   @ViewBuilder func body(content: Content) -> some View {

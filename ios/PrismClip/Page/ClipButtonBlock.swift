@@ -57,7 +57,9 @@ struct ClipButtonBlock: View {
     // The one action the client runs itself.
     if button.action == "sheet.close" {
       context.closeSheet?()
-    } else if let target = button.open {
+    } else if let set = button.set {
+      context.setValue(set.field, .number(Double(set.value)))
+    } else if let target = context.page.target(for: button, values: context.values) {
       context.openTarget?(target)
     } else if button.confirm != nil {
       context.confirm(button)
@@ -76,7 +78,6 @@ struct ClipButtonBlock: View {
     let iconOnly = button.size == "icon" && symbol != nil
     let primary = button.style == "primary"
     let foreground: Color = primary ? .white : (button.style == "destructive" ? .red : .primary)
-    let fill: Color = primary ? .blue : Color.primary.opacity(0.08)
     return Button(action: tap) {
       HStack(spacing: 6) {
         if waiting { ProgressView().controlSize(.small).tint(foreground) }
@@ -87,7 +88,7 @@ struct ClipButtonBlock: View {
       .foregroundStyle(foreground)
       .padding(.horizontal, iconOnly ? 0 : 18)
       .frame(minWidth: iconOnly ? 36 : nil, minHeight: iconOnly ? 36 : 44)
-      .background(fill, in: Capsule())
+      .clipGlass(Capsule(), tint: primary ? .blue : nil)
       // A 36-point circle with a 44-point touch target.
       .contentShape(Rectangle().inset(by: iconOnly ? -4 : 0))
     }

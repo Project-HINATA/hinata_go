@@ -104,10 +104,14 @@ final class PrismAPI {
     raw.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?#%"))) ?? raw
   }
 
-  func shopPage(shopCode: String, view: String = "shop", item: String? = nil, cursor: String? = nil) async throws -> PrismPage {
+  func shopPage(shopCode: String, view: String = "shop", item: String? = nil, cursor: String? = nil,
+                values: [String: Int]? = nil) async throws -> PrismPage {
     var items = [URLQueryItem(name: "view", value: view)]
     if let item, !item.isEmpty { items.append(URLQueryItem(name: "item", value: item)) }
     if let cursor, !cursor.isEmpty { items.append(URLQueryItem(name: "cursor", value: cursor)) }
+    if let values, let json = try? JSONSerialization.data(withJSONObject: values, options: .sortedKeys) {
+      items.append(URLQueryItem(name: "values", value: String(decoding: json, as: UTF8.self)))
+    }
     var query = URLComponents()
     query.queryItems = items
     let suffix = query.percentEncodedQuery.map { "?\($0)" } ?? ""

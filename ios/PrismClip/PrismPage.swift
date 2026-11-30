@@ -45,8 +45,10 @@ struct PrismPageButton: Decodable {
   var hideDuringCapture: Bool? = nil
   var wait: Wait? = nil
   var collect: [String]? = nil
-  /// Pressing it opens this page one level down and sends nothing.
+  /// Pressing it opens this page one level down and sends nothing; what it collects goes with the target.
   var open: PrismPageTarget? = nil
+  /// Pressing it sets a stepper on this page and sends nothing.
+  var set: SetValue? = nil
   var confirm: Confirm? = nil
   var menu: Menu? = nil
   /// The value picked from `menu`, set by the client on the copy it confirms and sends.
@@ -55,6 +57,11 @@ struct PrismPageButton: Decodable {
   /// The block that must be agreed to first.
   let requires: String?
   let needsLocation: Bool
+
+  struct SetValue: Decodable {
+    let field: String
+    let value: Int
+  }
 
   struct Wait: Decodable {
     let ms: Int
@@ -68,6 +75,8 @@ struct PrismPageButton: Decodable {
     let confirmLabel: String
     let cancelLabel: String
     var destructive: Bool? = nil
+    /// The tally whose total takes the place of `{total}` in `body`.
+    var tally: String? = nil
   }
 
   /// Pressing lists these; picking one sends the action with its value. The look is `style`.
@@ -279,6 +288,8 @@ struct PrismPageSection: Decodable {
   var style: String? = nil
   /// `large` makes the title the heading of what is on screen.
   var titleSize: String? = nil
+  /// Shows or hides the whole section as quantities change.
+  var when: PrismPageWhen? = nil
   var blocks: [PrismPageBlock]
 }
 
@@ -445,6 +456,7 @@ struct PrismPageLinks: Decodable {
 }
 
 /// Tabs: picking one reads `open` in place of the current view, without drilling into it.
+/// Tabs over content the page holds: picking one shows its blocks and asks the server for nothing.
 struct PrismPageSegments: Decodable {
   let id: String
   let selected: String
@@ -453,8 +465,50 @@ struct PrismPageSegments: Decodable {
   struct Item: Decodable, Identifiable {
     let id: String
     let label: String
-    let open: PrismPageTarget
+    let blocks: [PrismPageBlock]
+    /// Drawn after the page's own footer while this tab is picked.
+    var footer: [PrismPageBlock]? = nil
   }
+}
+
+/// A quantity kept on the phone: a round add button which grows into "− count +".
+struct PrismPageStepper: Decodable {
+  let id: String
+  var name: String? = nil
+  let value: Int
+  let max: Int
+  let addLabel: String
+  let removeLabel: String
+  var amounts: [Amount]? = nil
+
+  struct Amount: Decodable {
+    let unit: String
+    /// In whole minor units.
+    let value: Int
+  }
+}
+
+/// What the page's steppers add up to, worked out here as they change.
+struct PrismPageTally: Decodable {
+  let id: String
+  let units: [Unit]
+  let separator: String
+  let emptyTitle: String
+  var subtitle: String? = nil
+
+  struct Unit: Decodable {
+    let id: String
+    /// `{amount}` is the sum divided by `scale`.
+    let template: String
+    let scale: Int
+    var decimals: Int? = nil
+  }
+}
+
+/// Shown while any of these steppers holds something, or while none of them does.
+struct PrismPageWhen: Decodable {
+  var any: [String]? = nil
+  var none: [String]? = nil
 }
 
 struct PrismPageBillLabels: Decodable {
@@ -514,6 +568,8 @@ struct PrismPageTarget: Decodable, Equatable, Hashable {
   let view: String
   var item: String? = nil
   var cursor: String? = nil
+  /// What a button with `open` collected: sent with the read.
+  var values: [String: Int]? = nil
 }
 
 struct PrismPageListItem: Decodable, Identifiable {
@@ -588,6 +644,8 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
   case copy(PrismPageCopy)
   case links(PrismPageLinks)
   case segments(PrismPageSegments)
+  case stepper(PrismPageStepper)
+  case tally(PrismPageTally)
   case signin(PrismPageSignIn)
   case binding(PrismPageBinding)
   case pricing(PrismPagePricing)
@@ -637,6 +695,8 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
       case "copy": self = .copy(try PrismPageCopy(from: decoder))
       case "links": self = .links(try PrismPageLinks(from: decoder))
       case "segments": self = .segments(try PrismPageSegments(from: decoder))
+      case "stepper": self = .stepper(try PrismPageStepper(from: decoder))
+      case "tally": self = .tally(try PrismPageTally(from: decoder))
       case "signin": self = .signin(try PrismPageSignIn(from: decoder))
       case "binding": self = .binding(try PrismPageBinding(from: decoder))
       case "pricing": self = .pricing(try PrismPagePricing(from: decoder))
@@ -659,6 +719,9 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
     switch self {
     case .section(let section): return section.id == target || section.blocks.contains { $0.contains(id: target) }
     case .row(let row): return row.id == target || row.swipe?.id == target || row.blocks.contains { $0.contains(id: target) }
+    case .segments(let segments):
+      return segments.id == target
+        || segments.items.contains { ($0.blocks + ($0.footer ?? [])).contains { $0.contains(id: target) } }
     default: return id == target
     }
   }
@@ -699,6 +762,8 @@ indirect enum PrismPageBlock: Decodable, Identifiable {
     case .copy(let copy): return copy.id
     case .links(let links): return links.id
     case .segments(let segments): return segments.id
+    case .stepper(let stepper): return stepper.id
+    case .tally(let tally): return tally.id
     case .signin(let signIn): return signIn.id
     case .binding(let binding): return binding.id
     case .pricing(let pricing): return pricing.id
@@ -746,6 +811,9 @@ struct PrismPage: Decodable {
         case .row(let row):
           if let swipe = row.swipe { out.append(.button(swipe)) }
           visit(row.blocks, depth: depth + 1)
+        // Every tab's content is part of the page, picked or not.
+        case .segments(let segments):
+          for tab in segments.items { visit(tab.blocks + (tab.footer ?? []), depth: depth + 1) }
         default: break
         }
       }
@@ -756,7 +824,7 @@ struct PrismPage: Decodable {
 
   /// A footer floats over the content. That is meant for a bill's checkout button; any other footer
   /// needs the sheet at full height, or at half height it covers what the player has to see.
-  var needsFullSheet: Bool { !(footer ?? []).isEmpty && bill() == nil }
+  func needsFullSheet(values: [String: PrismPageValue]) -> Bool { !shownFooter(values: values).isEmpty && bill() == nil }
 
   var cards: PrismPageCards? {
     for block in allBlocks() { if case .cards(let cards) = block { return cards } }
