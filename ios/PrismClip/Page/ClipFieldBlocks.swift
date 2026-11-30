@@ -285,18 +285,16 @@ struct ClipUploadBlock: View {
         Image(uiImage: image).resizable().scaledToFit().grayscale(1).opacity(0.45)
         Rectangle().fill(Color.primary.opacity(0.08))
         VStack(spacing: 6) {
-          ZStack {
-            Circle().stroke(Color.primary.opacity(0.8), lineWidth: 1)
-            Path { sector in
-              let center = CGPoint(x: 13, y: 13)
-              sector.move(to: center)
-              sector.addArc(center: center, radius: 9, startAngle: .degrees(-90),
-                            endAngle: .degrees(-90 + uploadProgress * 360), clockwise: false)
-              sector.closeSubpath()
-            }
-            .fill(Color.primary.opacity(0.8))
+          Path { sector in
+            let center = CGPoint(x: 13, y: 13)
+            sector.move(to: center)
+            sector.addArc(center: center, radius: 9, startAngle: .degrees(-90),
+                          endAngle: .degrees(-90 + uploadProgress * 360), clockwise: false)
+            sector.closeSubpath()
           }
+          .fill(Color.primary.opacity(0.8))
           .frame(width: 26, height: 26)
+          .clipGlass(Circle(), interactive: false)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: upload.previewLabel))
           .accessibilityValue(Text("\(Int(uploadProgress * 100))%"))
