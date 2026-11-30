@@ -402,9 +402,11 @@ struct PrismPageToggle: Decodable {
   var enabled: Bool? = nil
 }
 
-/// A picture the player picks. Its value is an image data URL no larger than `maxBytes` once decoded.
-/// Pictures shown as upright thumbnails. The value is always a list of image data URLs.
+/// Pictures shown as upright thumbnails. With `uploadUrl`, collect uploaded keys; otherwise collect data URLs.
+/// `maxBytes` limits each decoded picture after local compression.
 struct PrismPageUpload: Decodable {
+  var uploadUrl: String? = nil
+  var processingLabel: String? = nil
   let id: String
   var name: String? = nil
   let label: String

@@ -310,12 +310,12 @@ final class PrismAPI {
     return try await send(request)
   }
 
-  func requestJSON(path: String, body: [String: Any]? = nil) async throws -> Data {
+  func requestJSON(path: String, body: [String: Any]? = nil, onUploadProgress: (@Sendable (Double) -> Void)? = nil) async throws -> Data {
     var request = try makeRequest(path: path, method: body == nil ? "GET" : "POST")
     if let body { request.httpBody = try JSONSerialization.data(withJSONObject: body) }
-    // An action uploading pictures is given long enough to send them and have them reviewed.
-    if (request.httpBody?.count ?? 0) > 64_000 { request.timeoutInterval = 120 }
-    let (data, response) = try await responseData(for: request)
+    // Separate uploads and receipt submission both need time; keyed receipts still require model review.
+    if onUploadProgress != nil || body?["action"] as? String == "gift.purchase" || (request.httpBody?.count ?? 0) > 64_000 { request.timeoutInterval = 120 }
+    let (data, response) = try await responseData(for: request, onUploadProgress: onUploadProgress)
     guard let http = response as? HTTPURLResponse else { throw PrismAPIError.invalidResponse }
     guard 200..<300 ~= http.statusCode else {
       throw responseError(data: data, http: http)
@@ -324,11 +324,11 @@ final class PrismAPI {
     return try JSONSerialization.data(withJSONObject: payload)
   }
 
-  func request<T: Decodable>(_ path: String, body: [String: Any]? = nil) async throws -> T {
-    try decoder.decode(T.self, from: await requestJSON(path: path, body: body))
+  func request<T: Decodable>(_ path: String, body: [String: Any]? = nil, onUploadProgress: (@Sendable (Double) -> Void)? = nil) async throws -> T {
+    try decoder.decode(T.self, from: await requestJSON(path: path, body: body, onUploadProgress: onUploadProgress))
   }
 
-  private func responseData(for request: URLRequest) async throws -> (Data, URLResponse) {
+  private func responseData(for request: URLRequest, onUploadProgress: (@Sendable (Double) -> Void)? = nil) async throws -> (Data, URLResponse) {
     let path = request.url?.path ?? ""
     let parts = path.split(separator: "/")
     let ttl: TimeInterval?
@@ -341,19 +341,20 @@ final class PrismAPI {
     if let ttl, let key = request.url?.absoluteString {
       return try await reads.read(key: key, ttl: ttl) { [self] in try await uncachedResponseData(for: request) }
     }
-    let result = try await uncachedResponseData(for: request)
+    let result = try await uncachedResponseData(for: request, onUploadProgress: onUploadProgress)
     if request.httpMethod != "GET", !path.hasSuffix("/checkout/preview"), !path.hasSuffix("/machines/session/start"),
        !path.hasSuffix("/devices/report"), let http = result.1 as? HTTPURLResponse, 200..<300 ~= http.statusCode { await invalidateReads() }
     return result
   }
 
-  private func uncachedResponseData(for request: URLRequest) async throws -> (Data, URLResponse) {
+  private func uncachedResponseData(for request: URLRequest, onUploadProgress: (@Sendable (Double) -> Void)? = nil) async throws -> (Data, URLResponse) {
     let reported = !(request.url?.path ?? "").hasSuffix("/devices/report")
     var attempt = 1
     while true {
       let startedAt = Date()
       do {
-        let result = try await session.data(for: request)
+        let progress = onUploadProgress.map { PrismUploadProgress(update: $0) }
+        let result = try await session.data(for: request, delegate: progress)
         if reported { PrismPageReport.note(request, since: startedAt, answered: true) }
         return result
       } catch let error as URLError {
@@ -576,5 +577,17 @@ final class PrismPageReport {
     } catch {
       if let data = try? JSONSerialization.data(withJSONObject: visits) { UserDefaults.standard.set(data, forKey: Self.storeKey) }
     }
+  }
+}
+
+/// URLSession's actual request-body byte counts, independent of the server's response time.
+private final class PrismUploadProgress: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+  let update: @Sendable (Double) -> Void
+  init(update: @escaping @Sendable (Double) -> Void) { self.update = update }
+
+  func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                  totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+    guard totalBytesExpectedToSend > 0 else { return }
+    update(min(1, Double(totalBytesSent) / Double(totalBytesExpectedToSend)))
   }
 }
