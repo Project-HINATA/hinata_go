@@ -4,11 +4,14 @@ import SwiftUI
 @MainActor
 final class ClipPageFormState: ObservableObject {
   @Published var values: [String: PrismPageValue] = [:]
+  @Published var uploading = false
   @Published var pendingConfirm: PrismPageButton? = nil
 }
 
 /// What every block on a drawn page can reach.
 struct ClipPageContext {
+  let api: PrismAPI
+  let setUploading: (Bool) -> Void
   let page: PrismPage
   /// What the player has typed, picked or ticked, keyed by block id.
   let values: [String: PrismPageValue]
@@ -123,6 +126,8 @@ private func makeClipPageContext(
 ) -> ClipPageContext {
   let values = page.reconciledValues(from: form.values)
   return ClipPageContext(
+    api: model.api,
+    setUploading: { form.uploading = $0 },
     page: page,
     values: values,
     setValue: { id, value in
@@ -146,7 +151,7 @@ private func makeClipPageContext(
         await model.press(button, collected: collected)
       }
     },
-    busy: sheetMode ? (model.sheetBusy || model.sheetLoading) : model.pageBusy,
+    busy: form.uploading || (sheetMode ? (model.sheetBusy || model.sheetLoading) : model.pageBusy),
     pressingId: sheetMode ? model.sheetPressing : model.pressing,
     waitingButtonId: sheetMode ? model.sheetWaitingButtonId : model.waitingButtonId,
     inlineNotice: (sheetMode ? model.sheetInlineNotice : model.inlineNotice).flatMap { $0.presentation == "toast" ? nil : $0 },

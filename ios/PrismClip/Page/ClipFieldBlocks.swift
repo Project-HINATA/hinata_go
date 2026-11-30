@@ -171,6 +171,8 @@ struct ClipUploadBlock: View {
   let context: ClipPageContext
   @State private var selection: [PhotosPickerItem] = []
   @State private var reading = false
+  @State private var uploadingPreview: UIImage?
+  @State private var uploadProgress = 0.0
   @State private var problem: String?
   /// Decoded once per picture: the page is drawn again far more often than pictures change.
   @State private var previews: [String: UIImage] = [:]
@@ -182,7 +184,8 @@ struct ClipUploadBlock: View {
   }
 
   private var pictures: [String] { context.page.stringsValue(for: upload.id, in: context.values) }
-  private var room: Int { max(0, upload.maxFiles - pictures.count) }
+  private var pictureCount: Int { pictures.count + (uploadingPreview == nil ? 0 : 1) }
+  private var room: Int { max(0, upload.maxFiles - pictureCount) }
   private var off: Bool { context.busy || reading || upload.enabled == false }
   private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 8), count: 4) }
   private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
@@ -192,6 +195,7 @@ struct ClipUploadBlock: View {
       header
       LazyVGrid(columns: columns, spacing: 8) {
         ForEach(pictures, id: \.self) { tile($0) }
+        if let image = uploadingPreview { pendingTile(image) }
         if room > 0 { addTile }
       }
       if let problem {
@@ -211,6 +215,15 @@ struct ClipUploadBlock: View {
       for url in pictures { next[url] = previews[url] ?? ClipPicture.image(fromDataURL: url) }
       previews = next
     }
+    .task(id: pictures) {
+      guard let path = upload.uploadUrl else { return }
+      for key in pictures where previews[key] == nil {
+        do {
+          let answer: ProofPreview = try await context.api.request("\(path)/\(key)")
+          previews[key] = ClipPicture.image(fromDataURL: answer.proof)
+        } catch { problem = error.localizedDescription }
+      }
+    }
     .fullScreenCover(item: $enlarged) { lightbox($0.image) }
   }
 
@@ -220,7 +233,7 @@ struct ClipUploadBlock: View {
         Text(verbatim: upload.label).font(.subheadline.weight(.semibold))
         Spacer(minLength: 8)
         if upload.maxFiles > 1 {
-          Text(verbatim: "\(pictures.count)/\(upload.maxFiles)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+          Text(verbatim: "\(pictureCount)/\(upload.maxFiles)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
         }
       }
       if let hint = upload.hint { Text(verbatim: hint).font(.caption).foregroundStyle(.secondary) }
@@ -265,11 +278,42 @@ struct ClipUploadBlock: View {
     }
   }
 
+  private func pendingTile(_ image: UIImage) -> some View {
+    upright {
+      ZStack {
+        Rectangle().fill(prismCardFill)
+        Image(uiImage: image).resizable().scaledToFit().grayscale(1).opacity(0.45)
+        Rectangle().fill(Color.primary.opacity(0.08))
+        VStack(spacing: 6) {
+          ZStack {
+            Circle().stroke(Color.primary.opacity(0.8), lineWidth: 1)
+            Path { sector in
+              let center = CGPoint(x: 13, y: 13)
+              sector.move(to: center)
+              sector.addArc(center: center, radius: 9, startAngle: .degrees(-90),
+                            endAngle: .degrees(-90 + uploadProgress * 360), clockwise: false)
+              sector.closeSubpath()
+            }
+            .fill(Color.primary.opacity(0.8))
+          }
+          .frame(width: 26, height: 26)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: upload.previewLabel))
+          .accessibilityValue(Text("\(Int(uploadProgress * 100))%"))
+          if uploadProgress >= 1 { Text(verbatim: upload.processingLabel ?? "…").font(.system(size: 10)) }
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .clipShape(shape)
+      .accessibilityLabel(Text(verbatim: upload.previewLabel))
+    }
+  }
+
   private var addTile: some View {
     PhotosPicker(selection: $selection, maxSelectionCount: room, selectionBehavior: .ordered, matching: .images) {
       upright {
         ZStack {
-          if reading { ProgressView() } else { Image(systemName: "plus").font(.title2).foregroundStyle(.secondary) }
+          if reading && uploadingPreview == nil { ProgressView() } else { Image(systemName: "plus").font(.title2).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipGlass(shape)
@@ -296,10 +340,14 @@ struct ClipUploadBlock: View {
     }
   }
 
+  private struct ProofKey: Decodable { let key: String }
+  private struct ProofPreview: Decodable { let proof: String }
+
   private func take(_ items: [PhotosPickerItem]) async {
     reading = true
+    context.setUploading(true)
     problem = items.count > room ? upload.errors.tooMany : nil
-    defer { reading = false }
+    defer { reading = false; context.setUploading(false) }
     var next = pictures
     let limit = upload.maxBytes
     for item in items.prefix(room) {
@@ -309,7 +357,20 @@ struct ClipUploadBlock: View {
       }
       switch await Task.detached(priority: .userInitiated, operation: { ClipPicture.dataURL(data, maxBytes: limit) }).value {
       // The same picture twice is the same receipt twice.
-      case .success(let url): if !next.contains(url) { next.append(url) }
+      case .success(let url):
+        do {
+          defer { uploadingPreview = nil }
+          if let path = upload.uploadUrl {
+            uploadProgress = 0
+            uploadingPreview = ClipPicture.image(fromDataURL: url)
+            let answer: ProofKey = try await context.api.request(path, body: ["proof": url], onUploadProgress: { fraction in
+              Task { @MainActor in uploadProgress = fraction }
+            })
+            previews[answer.key] = ClipPicture.image(fromDataURL: url)
+            next.append(answer.key)
+          } else if !next.contains(url) { next.append(url) }
+          context.setValue(upload.id, .strings(next))
+        } catch { problem = error.localizedDescription }
       case .failure(let failure): problem = failure == .tooLarge ? upload.errors.tooLarge : upload.errors.unreadable
       }
     }

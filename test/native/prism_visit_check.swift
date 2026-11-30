@@ -637,6 +637,17 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     let picked: [String: PrismPageValue] = ["proofs": .strings(pictures)]
     precondition(decodedConfirm.canSubmit(purchase, values: picked))
     precondition(decodedConfirm.collectedPayload(for: purchase, values: picked)["proofs"] as? [String] == pictures)
+    let keyedConfirm = try decodePage(PageFixtures.changing(PageFixtures.shopPage("rechargeCheckout"), kind: "upload") {
+      $0["uploadUrl"] = "/api/v1/shops/store/player/proof-uploads"
+      $0["processingLabel"] = "处理中…"
+    })
+    let keyedUpload = keyedConfirm.allBlocks().compactMap { if case .upload(let field) = $0 { return field }; return nil }.first!
+    precondition(keyedUpload.uploadUrl == "/api/v1/shops/store/player/proof-uploads" && keyedUpload.processingLabel == "处理中…")
+    let keys = [UUID().uuidString, UUID().uuidString]
+    let uploaded: [String: PrismPageValue] = ["proofs": .strings(keys)]
+    let keyedPurchase = keyedConfirm.button(id: "gift-purchase")!
+    precondition(keyedConfirm.canSubmit(keyedPurchase, values: uploaded))
+    precondition(keyedConfirm.collectedPayload(for: keyedPurchase, values: uploaded)["proofs"] as? [String] == keys)
     let decodedDone = try decodePage(PageFixtures.shopPage("rechargeDone"))
     precondition(decodedDone.button(id: "receipt-close")?.action == "sheet.close")
     // Redeeming and buying end on one receipt: the same blocks, whichever way it was paid for.
