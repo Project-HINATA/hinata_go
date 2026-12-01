@@ -266,7 +266,7 @@ private struct ClipSwipeRow<Content: View>: View {
     // Setting a quantity is done here, at once.
     if let set = action.set {
       move(to: 0)
-      withAnimation(Self.settling) { context.setValue(set.field, .number(Double(set.value))) }
+      withAnimation(Self.settling) { context.setValue(set.field, set.value) }
       return
     }
     let collected = context.page.collectedPayload(for: action, values: context.values)
@@ -529,6 +529,75 @@ struct ClipStatusBlock: View {
   }
 }
 
+private struct ClipShowTopKey: EnvironmentKey {
+  static let defaultValue: ((String) -> Void)? = nil
+}
+
+extension EnvironmentValues {
+  /// Scrolls the page until the block of this id starts at the top.
+  fileprivate var prismShowTop: ((String) -> Void)? {
+    get { self[ClipShowTopKey.self] }
+    set { self[ClipShowTopKey.self] = newValue }
+  }
+}
+
+/// On a page's scroll view, so that a screen further down can bring itself back to its start.
+struct ClipScreenScroll: ViewModifier {
+  func body(content: Content) -> some View {
+    ScrollViewReader { reader in
+      content
+        .coordinateSpace(name: ClipScreens.viewport)
+        .environment(\.prismShowTop) { id in
+          withAnimation(ClipScreens.motion) { reader.scrollTo(id, anchor: .top) }
+        }
+    }
+  }
+}
+
+/// The screens of one page, moved between by buttons. Each keeps a side to slide to and from: the
+/// first the start, the others the end.
+struct ClipScreens: View {
+  let segments: PrismPageSegments
+  let depth: Int
+  let context: ClipPageContext
+  @Environment(\.prismShowTop) private var showTop
+  /// Whether where the screens start has been scrolled past.
+  @State private var scrolledPast = false
+
+  static let viewport = "prism-page-viewport"
+  static var motion: Animation { .spring(response: 0.42, dampingFraction: 0.86) }
+
+  /// The screen leaving is gone before the one arriving is much there, so the two never read as one.
+  private static func side(_ x: CGFloat) -> AnyTransition {
+    let slide = AnyTransition.offset(x: x)
+    return .asymmetric(
+      insertion: slide.combined(with: .opacity.animation(.easeOut(duration: 0.22).delay(0.05))),
+      removal: slide.combined(with: .opacity.animation(.easeOut(duration: 0.1))))
+  }
+
+  var body: some View {
+    // Both are here while one takes the other's place.
+    ZStack(alignment: .top) {
+      if let shown = context.page.pickedTab(segments, values: context.values) {
+        VStack(alignment: .leading, spacing: 28) {
+          ClipPageBlockList(blocks: shown.blocks, depth: depth + 1, context: context)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .id(shown.id)
+        .transition(Self.side(shown.id == segments.items.first?.id ? -48 : 48))
+      }
+    }
+    .id(segments.id)
+    .background(GeometryReader { proxy in
+      Color.clear.onChange(of: proxy.frame(in: .named(Self.viewport)).minY < 0, initial: true) { _, past in scrolledPast = past }
+    })
+    // A screen is read from its start, wherever the last one had been scrolled to.
+    .onChange(of: context.page.pickedTab(segments, values: context.values)?.id) {
+      if scrolledPast { showTop?(segments.id) }
+    }
+  }
+}
+
 /// Tabs over what is shown. Picking one reads it in place of the current level.
 struct ClipSegmentsBlock: View {
   let segments: PrismPageSegments
@@ -536,8 +605,13 @@ struct ClipSegmentsBlock: View {
   let context: ClipPageContext
 
   var body: some View {
+    if segments.style == "screens" { ClipScreens(segments: segments, depth: depth, context: context) }
+    else { tabs }
+  }
+
+  private var tabs: some View {
     let shown = context.page.pickedTab(segments, values: context.values)
-    VStack(alignment: .leading, spacing: 24) {
+    return VStack(alignment: .leading, spacing: 24) {
       ClipSegmentedControl(
         segments: segments.items.map { ClipSegment(id: $0.id, label: $0.label) },
         selected: shown?.id ?? segments.selected

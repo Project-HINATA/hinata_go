@@ -183,62 +183,7 @@
       "heroUrl": "/api/v1/shops/store/hero?v=abc123",
       "resource": "Device",
       "publicId": "device",
-      "footer": [
-        {
-          "kind": "section",
-          "id": "shop-cart-bar",
-          "style": "card",
-          "when": {
-            "any": [
-              "qty:water",
-              "qty:coupon"
-            ]
-          },
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "shop-cart-bar-row",
-              "blocks": [
-                {
-                  "kind": "tally",
-                  "id": "shop-cart-total",
-                  "units": [
-                    {
-                      "id": "[\"item\",\"ticket\"]",
-                      "template": "{amount} ticket",
-                      "scale": 1
-                    },
-                    {
-                      "id": "[\"currency\",\"balance\"]",
-                      "template": "{amount} balance",
-                      "scale": 100
-                    }
-                  ],
-                  "separator": " + ",
-                  "emptyTitle": "购物车",
-                  "subtitle": "已选 {count} 件"
-                },
-                {
-                  "kind": "button",
-                  "id": "view-cart",
-                  "label": "去结算",
-                  "action": "shop.cart",
-                  "style": "primary",
-                  "size": "compact",
-                  "answerAsToast": true,
-                  "collect": [
-                    "qty:water",
-                    "qty:coupon"
-                  ],
-                  "enabled": true,
-                  "needsLocation": false
-                }
-              ],
-              "layout": "trailing"
-            }
-          ]
-        }
-      ],
+      "footer": [],
       "clientNotices": {
         "TICKET_EXPIRED": {
           "code": "TICKET_EXPIRED",
@@ -393,32 +338,300 @@
       },
       "blocks": [
         {
-          "kind": "section",
-          "id": "shop-catalog",
-          "blocks": [
+          "kind": "segments",
+          "id": "shop-screens",
+          "selected": "catalog",
+          "items": [
             {
-              "kind": "row",
-              "id": "row:product-water",
+              "id": "catalog",
+              "label": "选购",
               "blocks": [
                 {
                   "kind": "section",
-                  "id": "product-water",
-                  "style": "tile",
-                  "title": "水",
-                  "subtitle": "1 ticket",
+                  "id": "shop-catalog",
                   "blocks": [
                     {
-                      "kind": "stepper",
-                      "id": "qty:water",
-                      "name": "qty:water",
-                      "value": 0,
-                      "max": 99,
-                      "addLabel": "添加 水",
-                      "removeLabel": "减少 水",
-                      "amounts": [
+                      "kind": "row",
+                      "id": "row:product-water",
+                      "blocks": [
                         {
-                          "unit": "[\"item\",\"ticket\"]",
-                          "value": 1
+                          "kind": "section",
+                          "id": "product-water",
+                          "style": "tile",
+                          "title": "水",
+                          "subtitle": "1 ticket",
+                          "blocks": [
+                            {
+                              "kind": "stepper",
+                              "id": "qty:water",
+                              "name": "qty:water",
+                              "value": 0,
+                              "max": 99,
+                              "addLabel": "添加 水",
+                              "removeLabel": "减少 水",
+                              "amounts": [
+                                {
+                                  "unit": "[\"item\",\"ticket\"]",
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "section",
+                          "id": "product-coupon",
+                          "style": "tile",
+                          "title": "券",
+                          "subtitle": "2 balance",
+                          "blocks": [
+                            {
+                              "kind": "stepper",
+                              "id": "qty:coupon",
+                              "name": "qty:coupon",
+                              "value": 0,
+                              "max": 99,
+                              "addLabel": "添加 券",
+                              "removeLabel": "减少 券",
+                              "amounts": [
+                                {
+                                  "unit": "[\"currency\",\"balance\"]",
+                                  "value": 200
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "layout": "grid"
+                    }
+                  ]
+                }
+              ],
+              "footer": [
+                {
+                  "kind": "section",
+                  "id": "shop-bar",
+                  "style": "card",
+                  "when": {
+                    "any": [
+                      "qty:water",
+                      "qty:coupon"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "shop-bar-row",
+                      "blocks": [
+                        {
+                          "kind": "tally",
+                          "id": "shop-bar-total",
+                          "units": [
+                            {
+                              "id": "[\"item\",\"ticket\"]",
+                              "template": "{amount} ticket",
+                              "scale": 1
+                            },
+                            {
+                              "id": "[\"currency\",\"balance\"]",
+                              "template": "{amount} balance",
+                              "scale": 100
+                            }
+                          ],
+                          "separator": " + ",
+                          "emptyTitle": "购物车",
+                          "subtitle": "已选 {count} 件"
+                        },
+                        {
+                          "kind": "button",
+                          "id": "shop-bar-action",
+                          "label": "去结算",
+                          "action": "page.set",
+                          "style": "primary",
+                          "size": "compact",
+                          "set": {
+                            "field": "shop-screens",
+                            "value": "cart"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "trailing"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cart",
+              "label": "购物车",
+              "blocks": [
+                {
+                  "kind": "section",
+                  "id": "shop-cart-screen",
+                  "when": {
+                    "any": [
+                      "qty:water",
+                      "qty:coupon"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "row",
+                      "id": "shop-cart-nav",
+                      "blocks": [
+                        {
+                          "kind": "button",
+                          "id": "shop-back",
+                          "label": "继续选购",
+                          "action": "page.set",
+                          "size": "compact",
+                          "icon": "back",
+                          "set": {
+                            "field": "shop-screens",
+                            "value": "catalog"
+                          },
+                          "enabled": true,
+                          "needsLocation": false
+                        }
+                      ],
+                      "layout": "inline"
+                    },
+                    {
+                      "kind": "section",
+                      "id": "shop-basket",
+                      "style": "card",
+                      "title": "购物车",
+                      "titleSize": "large",
+                      "blocks": [
+                        {
+                          "kind": "section",
+                          "id": "cart-line-water",
+                          "when": {
+                            "any": [
+                              "qty:water"
+                            ]
+                          },
+                          "blocks": [
+                            {
+                              "kind": "row",
+                              "id": "cart-row-water",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "cart-row-water-summary",
+                                  "style": "item",
+                                  "title": "水",
+                                  "subtitle": "1 ticket",
+                                  "blocks": []
+                                },
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:water",
+                                  "name": "qty:water",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 水",
+                                  "removeLabel": "减少 水",
+                                  "amounts": [
+                                    {
+                                      "unit": "[\"item\",\"ticket\"]",
+                                      "value": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "trailing",
+                              "swipe": {
+                                "kind": "button",
+                                "id": "swipe-water",
+                                "label": "删除",
+                                "action": "page.set",
+                                "icon": "trash",
+                                "style": "destructive",
+                                "set": {
+                                  "field": "qty:water",
+                                  "value": 0
+                                },
+                                "enabled": true,
+                                "needsLocation": false,
+                                "answerAsToast": true
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "section",
+                          "id": "cart-line-coupon",
+                          "when": {
+                            "any": [
+                              "qty:coupon"
+                            ]
+                          },
+                          "blocks": [
+                            {
+                              "kind": "section",
+                              "id": "cart-rule-coupon",
+                              "when": {
+                                "any": [
+                                  "qty:water"
+                                ]
+                              },
+                              "blocks": [
+                                {
+                                  "kind": "divider",
+                                  "id": "cart-divider-coupon"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "row",
+                              "id": "cart-row-coupon",
+                              "blocks": [
+                                {
+                                  "kind": "section",
+                                  "id": "cart-row-coupon-summary",
+                                  "style": "item",
+                                  "title": "券",
+                                  "subtitle": "2 balance",
+                                  "blocks": []
+                                },
+                                {
+                                  "kind": "stepper",
+                                  "id": "qty:coupon",
+                                  "name": "qty:coupon",
+                                  "value": 0,
+                                  "max": 99,
+                                  "addLabel": "添加 券",
+                                  "removeLabel": "减少 券",
+                                  "amounts": [
+                                    {
+                                      "unit": "[\"currency\",\"balance\"]",
+                                      "value": 200
+                                    }
+                                  ]
+                                }
+                              ],
+                              "layout": "trailing",
+                              "swipe": {
+                                "kind": "button",
+                                "id": "swipe-coupon",
+                                "label": "删除",
+                                "action": "page.set",
+                                "icon": "trash",
+                                "style": "destructive",
+                                "set": {
+                                  "field": "qty:coupon",
+                                  "value": 0
+                                },
+                                "enabled": true,
+                                "needsLocation": false,
+                                "answerAsToast": true
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
@@ -426,32 +639,97 @@
                 },
                 {
                   "kind": "section",
-                  "id": "product-coupon",
-                  "style": "tile",
-                  "title": "券",
-                  "subtitle": "2 balance",
+                  "id": "shop-cart-emptied",
+                  "when": {
+                    "none": [
+                      "qty:water",
+                      "qty:coupon"
+                    ]
+                  },
                   "blocks": [
                     {
-                      "kind": "stepper",
-                      "id": "qty:coupon",
-                      "name": "qty:coupon",
-                      "value": 0,
-                      "max": 99,
-                      "addLabel": "添加 券",
-                      "removeLabel": "减少 券",
-                      "amounts": [
-                        {
-                          "unit": "[\"currency\",\"balance\"]",
-                          "value": 200
-                        }
-                      ]
+                      "kind": "text",
+                      "id": "shop-cart-empty",
+                      "text": "购物车还是空的",
+                      "style": "status",
+                      "icon": "empty"
+                    },
+                    {
+                      "kind": "button",
+                      "id": "shop-back-empty",
+                      "label": "继续选购",
+                      "action": "page.set",
+                      "style": "primary",
+                      "set": {
+                        "field": "shop-screens",
+                        "value": "catalog"
+                      },
+                      "enabled": true,
+                      "needsLocation": false
                     }
                   ]
                 }
               ],
-              "layout": "grid"
+              "footer": [
+                {
+                  "kind": "section",
+                  "id": "shop-bar",
+                  "style": "card",
+                  "when": {
+                    "any": [
+                      "qty:water",
+                      "qty:coupon"
+                    ]
+                  },
+                  "blocks": [
+                    {
+                      "kind": "tally",
+                      "id": "shop-bar-total",
+                      "units": [
+                        {
+                          "id": "[\"item\",\"ticket\"]",
+                          "template": "{amount} ticket",
+                          "scale": 1
+                        },
+                        {
+                          "id": "[\"currency\",\"balance\"]",
+                          "template": "{amount} balance",
+                          "scale": 100
+                        }
+                      ],
+                      "separator": " + ",
+                      "emptyTitle": "购物车",
+                      "subtitle": "合计 · 共 {count} 件"
+                    },
+                    {
+                      "kind": "button",
+                      "id": "shop-bar-action",
+                      "label": "确认兑换",
+                      "action": "shop.checkout",
+                      "style": "primary",
+                      "needsLocation": false,
+                      "collect": [
+                        "qty:water",
+                        "qty:coupon"
+                      ],
+                      "payload": {
+                        "quote": "fixture-quote"
+                      },
+                      "confirm": {
+                        "title": "确认兑换这份订单？",
+                        "body": "将从背包扣除 {total}。",
+                        "tally": "shop-bar-total",
+                        "confirmLabel": "确认兑换",
+                        "cancelLabel": "再想想"
+                      },
+                      "enabled": true
+                    }
+                  ]
+                }
+              ]
             }
-          ]
+          ],
+          "style": "screens"
         }
       ]
     },
@@ -3985,883 +4263,6 @@
           "style": "status",
           "icon": "empty",
           "level": "muted"
-        }
-      ]
-    },
-    "shopPicked": {
-      "shop": "Store",
-      "shopCode": "store",
-      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
-      "resource": "Device",
-      "publicId": "device",
-      "footer": [
-        {
-          "kind": "section",
-          "id": "shop-cart-bar",
-          "style": "card",
-          "when": {
-            "any": [
-              "qty:water",
-              "qty:coupon"
-            ]
-          },
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "shop-cart-bar-row",
-              "blocks": [
-                {
-                  "kind": "tally",
-                  "id": "shop-cart-total",
-                  "units": [
-                    {
-                      "id": "[\"item\",\"ticket\"]",
-                      "template": "{amount} ticket",
-                      "scale": 1
-                    },
-                    {
-                      "id": "[\"currency\",\"balance\"]",
-                      "template": "{amount} balance",
-                      "scale": 100
-                    }
-                  ],
-                  "separator": " + ",
-                  "emptyTitle": "购物车",
-                  "subtitle": "已选 {count} 件"
-                },
-                {
-                  "kind": "button",
-                  "id": "view-cart",
-                  "label": "去结算",
-                  "action": "shop.cart",
-                  "style": "primary",
-                  "size": "compact",
-                  "answerAsToast": true,
-                  "collect": [
-                    "qty:water",
-                    "qty:coupon"
-                  ],
-                  "enabled": true,
-                  "needsLocation": false
-                }
-              ],
-              "layout": "trailing"
-            }
-          ]
-        }
-      ],
-      "clientNotices": {
-        "TICKET_EXPIRED": {
-          "code": "TICKET_EXPIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "none",
-          "flow": "expired",
-          "title": "本次会话已失效",
-          "body": "请重新碰一下 NFC 或重新扫描二维码。",
-          "actions": []
-        },
-        "LOCATION_REQUIRED": {
-          "code": "LOCATION_REQUIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "需要定位",
-          "body": "此操作需要获取当前位置，请允许定位",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            },
-            {
-              "kind": "settings",
-              "label": "前往设置"
-            }
-          ]
-        },
-        "LOCATION_UNAVAILABLE": {
-          "code": "LOCATION_UNAVAILABLE",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "定位获取失败，请重试",
-          "actions": []
-        },
-        "CLIENT_NETWORK_ERROR": {
-          "code": "CLIENT_NETWORK_ERROR",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "网络连接失败",
-          "actions": []
-        },
-        "CLIENT_OPERATION_FAILED": {
-          "code": "CLIENT_OPERATION_FAILED",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "操作失败",
-          "actions": []
-        },
-        "DEVICE_RESULT_UNKNOWN": {
-          "code": "DEVICE_RESULT_UNKNOWN",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "refresh",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_PENDING": {
-          "code": "OPERATION_PENDING",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_IN_PROGRESS": {
-          "code": "OPERATION_IN_PROGRESS",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "INSUFFICIENT_BALANCE": {
-          "code": "INSUFFICIENT_BALANCE",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "余额不足",
-          "body": "余额不足，请充值后再结账，计费会继续",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "RATE_LIMITED": {
-          "code": "RATE_LIMITED",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "操作过于频繁",
-          "body": "操作过于频繁，请稍后再试",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "POWER_WAIT_TIMEOUT": {
-          "code": "POWER_WAIT_TIMEOUT",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "未检测到开机，请重试",
-          "actions": []
-        }
-      },
-      "billingActive": false,
-      "offerPasskeySetup": true,
-      "accountMenu": {
-        "tabs": [],
-        "logoutLabel": "退出登录"
-      },
-      "blocks": [
-        {
-          "kind": "section",
-          "id": "shop-catalog",
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "row:product-water",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "product-water",
-                  "style": "tile",
-                  "title": "水",
-                  "subtitle": "1 ticket",
-                  "blocks": [
-                    {
-                      "kind": "stepper",
-                      "id": "qty:water",
-                      "name": "qty:water",
-                      "value": 2,
-                      "max": 99,
-                      "addLabel": "添加 水",
-                      "removeLabel": "减少 水",
-                      "amounts": [
-                        {
-                          "unit": "[\"item\",\"ticket\"]",
-                          "value": 1
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "kind": "section",
-                  "id": "product-coupon",
-                  "style": "tile",
-                  "title": "券",
-                  "subtitle": "2 balance",
-                  "blocks": [
-                    {
-                      "kind": "stepper",
-                      "id": "qty:coupon",
-                      "name": "qty:coupon",
-                      "value": 1,
-                      "max": 99,
-                      "addLabel": "添加 券",
-                      "removeLabel": "减少 券",
-                      "amounts": [
-                        {
-                          "unit": "[\"currency\",\"balance\"]",
-                          "value": 200
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "layout": "grid"
-            }
-          ]
-        }
-      ]
-    },
-    "shopCart": {
-      "shop": "Store",
-      "shopCode": "store",
-      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
-      "resource": "Device",
-      "publicId": "device",
-      "footer": [
-        {
-          "kind": "section",
-          "id": "shop-checkout-bar",
-          "style": "card",
-          "when": {
-            "any": [
-              "qty:water",
-              "qty:coupon"
-            ]
-          },
-          "blocks": [
-            {
-              "kind": "tally",
-              "id": "shop-checkout-total",
-              "units": [
-                {
-                  "id": "[\"item\",\"ticket\"]",
-                  "template": "{amount} ticket",
-                  "scale": 1
-                },
-                {
-                  "id": "[\"currency\",\"balance\"]",
-                  "template": "{amount} balance",
-                  "scale": 100
-                }
-              ],
-              "separator": " + ",
-              "emptyTitle": "购物车",
-              "subtitle": "合计 · 共 {count} 件"
-            },
-            {
-              "kind": "button",
-              "id": "checkout-cart",
-              "label": "确认兑换",
-              "action": "shop.checkout",
-              "style": "primary",
-              "needsLocation": false,
-              "collect": [
-                "qty:water",
-                "qty:coupon"
-              ],
-              "payload": {
-                "quote": "fixture-quote"
-              },
-              "confirm": {
-                "title": "确认兑换这份订单？",
-                "body": "将从背包扣除 {total}。",
-                "tally": "shop-checkout-total",
-                "confirmLabel": "确认兑换",
-                "cancelLabel": "再想想"
-              },
-              "enabled": true
-            }
-          ]
-        }
-      ],
-      "clientNotices": {
-        "TICKET_EXPIRED": {
-          "code": "TICKET_EXPIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "none",
-          "flow": "expired",
-          "title": "本次会话已失效",
-          "body": "请重新碰一下 NFC 或重新扫描二维码。",
-          "actions": []
-        },
-        "LOCATION_REQUIRED": {
-          "code": "LOCATION_REQUIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "需要定位",
-          "body": "此操作需要获取当前位置，请允许定位",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            },
-            {
-              "kind": "settings",
-              "label": "前往设置"
-            }
-          ]
-        },
-        "LOCATION_UNAVAILABLE": {
-          "code": "LOCATION_UNAVAILABLE",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "定位获取失败，请重试",
-          "actions": []
-        },
-        "CLIENT_NETWORK_ERROR": {
-          "code": "CLIENT_NETWORK_ERROR",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "网络连接失败",
-          "actions": []
-        },
-        "CLIENT_OPERATION_FAILED": {
-          "code": "CLIENT_OPERATION_FAILED",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "操作失败",
-          "actions": []
-        },
-        "DEVICE_RESULT_UNKNOWN": {
-          "code": "DEVICE_RESULT_UNKNOWN",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "refresh",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_PENDING": {
-          "code": "OPERATION_PENDING",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_IN_PROGRESS": {
-          "code": "OPERATION_IN_PROGRESS",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "INSUFFICIENT_BALANCE": {
-          "code": "INSUFFICIENT_BALANCE",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "余额不足",
-          "body": "余额不足，请充值后再结账，计费会继续",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "RATE_LIMITED": {
-          "code": "RATE_LIMITED",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "操作过于频繁",
-          "body": "操作过于频繁，请稍后再试",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "POWER_WAIT_TIMEOUT": {
-          "code": "POWER_WAIT_TIMEOUT",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "未检测到开机，请重试",
-          "actions": []
-        }
-      },
-      "billingActive": false,
-      "offerPasskeySetup": true,
-      "accountMenu": {
-        "tabs": [],
-        "logoutLabel": "退出登录"
-      },
-      "blocks": [
-        {
-          "kind": "section",
-          "id": "shop-cart-screen",
-          "when": {
-            "any": [
-              "qty:water",
-              "qty:coupon"
-            ]
-          },
-          "blocks": [
-            {
-              "kind": "row",
-              "id": "shop-cart-nav",
-              "blocks": [
-                {
-                  "kind": "button",
-                  "id": "shop-back",
-                  "label": "继续选购",
-                  "action": "shop.catalog",
-                  "size": "compact",
-                  "icon": "back",
-                  "answerAsToast": true,
-                  "collect": [
-                    "qty:water",
-                    "qty:coupon"
-                  ],
-                  "enabled": true,
-                  "needsLocation": false
-                }
-              ],
-              "layout": "inline"
-            },
-            {
-              "kind": "section",
-              "id": "shop-basket",
-              "style": "card",
-              "title": "购物车",
-              "titleSize": "large",
-              "blocks": [
-                {
-                  "kind": "section",
-                  "id": "cart-line-water",
-                  "when": {
-                    "any": [
-                      "qty:water"
-                    ]
-                  },
-                  "blocks": [
-                    {
-                      "kind": "row",
-                      "id": "cart-row-water",
-                      "blocks": [
-                        {
-                          "kind": "section",
-                          "id": "cart-row-water-summary",
-                          "style": "item",
-                          "title": "水",
-                          "subtitle": "1 ticket",
-                          "blocks": []
-                        },
-                        {
-                          "kind": "stepper",
-                          "id": "qty:water",
-                          "name": "qty:water",
-                          "value": 2,
-                          "max": 99,
-                          "addLabel": "添加 水",
-                          "removeLabel": "减少 水",
-                          "amounts": [
-                            {
-                              "unit": "[\"item\",\"ticket\"]",
-                              "value": 1
-                            }
-                          ]
-                        }
-                      ],
-                      "layout": "trailing",
-                      "swipe": {
-                        "kind": "button",
-                        "id": "swipe-water",
-                        "label": "删除",
-                        "action": "page.set",
-                        "icon": "trash",
-                        "style": "destructive",
-                        "set": {
-                          "field": "qty:water",
-                          "value": 0
-                        },
-                        "enabled": true,
-                        "needsLocation": false,
-                        "answerAsToast": true
-                      }
-                    }
-                  ]
-                },
-                {
-                  "kind": "section",
-                  "id": "cart-line-coupon",
-                  "when": {
-                    "any": [
-                      "qty:coupon"
-                    ]
-                  },
-                  "blocks": [
-                    {
-                      "kind": "section",
-                      "id": "cart-rule-coupon",
-                      "when": {
-                        "any": [
-                          "qty:water"
-                        ]
-                      },
-                      "blocks": [
-                        {
-                          "kind": "divider",
-                          "id": "cart-divider-coupon"
-                        }
-                      ]
-                    },
-                    {
-                      "kind": "row",
-                      "id": "cart-row-coupon",
-                      "blocks": [
-                        {
-                          "kind": "section",
-                          "id": "cart-row-coupon-summary",
-                          "style": "item",
-                          "title": "券",
-                          "subtitle": "2 balance",
-                          "blocks": []
-                        },
-                        {
-                          "kind": "stepper",
-                          "id": "qty:coupon",
-                          "name": "qty:coupon",
-                          "value": 1,
-                          "max": 99,
-                          "addLabel": "添加 券",
-                          "removeLabel": "减少 券",
-                          "amounts": [
-                            {
-                              "unit": "[\"currency\",\"balance\"]",
-                              "value": 200
-                            }
-                          ]
-                        }
-                      ],
-                      "layout": "trailing",
-                      "swipe": {
-                        "kind": "button",
-                        "id": "swipe-coupon",
-                        "label": "删除",
-                        "action": "page.set",
-                        "icon": "trash",
-                        "style": "destructive",
-                        "set": {
-                          "field": "qty:coupon",
-                          "value": 0
-                        },
-                        "enabled": true,
-                        "needsLocation": false,
-                        "answerAsToast": true
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "shop-cart-emptied",
-          "when": {
-            "none": [
-              "qty:water",
-              "qty:coupon"
-            ]
-          },
-          "blocks": [
-            {
-              "kind": "text",
-              "id": "shop-cart-empty",
-              "text": "购物车还是空的",
-              "style": "status",
-              "icon": "empty"
-            },
-            {
-              "kind": "button",
-              "id": "shop-back-empty",
-              "label": "继续选购",
-              "action": "shop.catalog",
-              "style": "primary",
-              "collect": [
-                "qty:water",
-                "qty:coupon"
-              ],
-              "enabled": true,
-              "needsLocation": false
-            }
-          ]
-        }
-      ]
-    },
-    "shopCartEmpty": {
-      "shop": "Store",
-      "shopCode": "store",
-      "heroUrl": "/api/v1/shops/store/hero?v=abc123",
-      "resource": "Device",
-      "publicId": "device",
-      "footer": [
-        {
-          "kind": "button",
-          "id": "shop-back",
-          "label": "继续选购",
-          "action": "shop.catalog",
-          "style": "primary",
-          "enabled": true,
-          "needsLocation": false
-        }
-      ],
-      "clientNotices": {
-        "TICKET_EXPIRED": {
-          "code": "TICKET_EXPIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "none",
-          "flow": "expired",
-          "title": "本次会话已失效",
-          "body": "请重新碰一下 NFC 或重新扫描二维码。",
-          "actions": []
-        },
-        "LOCATION_REQUIRED": {
-          "code": "LOCATION_REQUIRED",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "需要定位",
-          "body": "此操作需要获取当前位置，请允许定位",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            },
-            {
-              "kind": "settings",
-              "label": "前往设置"
-            }
-          ]
-        },
-        "LOCATION_UNAVAILABLE": {
-          "code": "LOCATION_UNAVAILABLE",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "定位获取失败，请重试",
-          "actions": []
-        },
-        "CLIENT_NETWORK_ERROR": {
-          "code": "CLIENT_NETWORK_ERROR",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "网络连接失败",
-          "actions": []
-        },
-        "CLIENT_OPERATION_FAILED": {
-          "code": "CLIENT_OPERATION_FAILED",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "操作失败",
-          "actions": []
-        },
-        "DEVICE_RESULT_UNKNOWN": {
-          "code": "DEVICE_RESULT_UNKNOWN",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "refresh",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_PENDING": {
-          "code": "OPERATION_PENDING",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "OPERATION_IN_PROGRESS": {
-          "code": "OPERATION_IN_PROGRESS",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "none",
-          "flow": "none",
-          "title": null,
-          "body": "",
-          "actions": []
-        },
-        "INSUFFICIENT_BALANCE": {
-          "code": "INSUFFICIENT_BALANCE",
-          "level": "error",
-          "durationMs": null,
-          "controlDurationMs": 5000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "余额不足",
-          "body": "余额不足，请充值后再结账，计费会继续",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "RATE_LIMITED": {
-          "code": "RATE_LIMITED",
-          "level": "info",
-          "durationMs": null,
-          "controlDurationMs": 4000,
-          "display": "dialog",
-          "flow": "none",
-          "title": "操作过于频繁",
-          "body": "操作过于频繁，请稍后再试",
-          "actions": [
-            {
-              "kind": "dismiss",
-              "label": "知道了"
-            }
-          ]
-        },
-        "POWER_WAIT_TIMEOUT": {
-          "code": "POWER_WAIT_TIMEOUT",
-          "level": "error",
-          "durationMs": 5000,
-          "controlDurationMs": 5000,
-          "display": "inline",
-          "presentation": "toast",
-          "flow": "none",
-          "title": null,
-          "body": "未检测到开机，请重试",
-          "actions": []
-        }
-      },
-      "billingActive": false,
-      "offerPasskeySetup": true,
-      "accountMenu": {
-        "tabs": [],
-        "logoutLabel": "退出登录"
-      },
-      "blocks": [
-        {
-          "kind": "text",
-          "id": "shop-cart-empty",
-          "text": "购物车还是空的",
-          "style": "status",
-          "icon": "empty"
         }
       ]
     },
@@ -9374,6 +8775,7 @@
           "kind": "upload",
           "id": "proofs",
           "name": "proofs",
+          "processingLabel": "处理中…",
           "label": "转账凭证",
           "hint": "需含金额、完整订单号和支付时间；分几笔付款时每笔传一张",
           "required": true,
@@ -13677,7 +13079,7 @@
   ],
   "binding": {
     "code": "ABC12345",
-    "expiresAt": "2026-11-30T02:06:37.474Z",
+    "expiresAt": "2026-12-01T07:49:20.029Z",
     "lines": [
       {
         "text": "向店铺 Bot 发送",

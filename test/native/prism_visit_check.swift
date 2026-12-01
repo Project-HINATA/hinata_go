@@ -583,20 +583,30 @@ private func precondition(_ condition: @autoclosure () -> Bool, _ message: @auto
     }
 
     // A cart row's delete is a button the page can find, though it is only drawn by swiping.
-    let decodedCart = try decodePage(PageFixtures.page("shopCart"))
+    let decodedCart = try decodePage(PageFixtures.page("shop"))
     let swipe = decodedCart.button(id: "swipe-water")
-    precondition(swipe?.action == "page.set" && swipe?.set?.field == "qty:water" && swipe?.set?.value == 0)
+    precondition(swipe?.action == "page.set" && swipe?.set?.field == "qty:water" && swipe?.set?.value == .number(0))
     precondition(swipe?.icon == "trash" && swipe?.style == "destructive")
-    // The cart adds up on the phone, and a line taken out leaves nothing to redeem.
+    // Both screens come with the page: going to the cart and back is the phone's own, and so is its bar,
+    // one bar by its id which the cart screen shows grown.
     var cartValues = decodedCart.reconciledValues(from: [:])
-    precondition(decodedCart.shownFooter(values: cartValues).map(\.id) == ["shop-checkout-bar"])
-    let confirmBody = decodedCart.confirmBody(decodedCart.button(id: "checkout-cart")!.confirm!, values: cartValues)
+    precondition(cartValues["shop-screens"] == .string("catalog") && decodedCart.shownFooter(values: cartValues).isEmpty)
+    cartValues["qty:water"] = .number(2)
+    let goToCart = decodedCart.button(id: "shop-bar-action")!
+    precondition(goToCart.action == "page.set" && goToCart.set?.value == .string("cart"))
+    precondition(decodedCart.shownFooter(values: cartValues).map(\.id) == ["shop-bar"])
+    cartValues[goToCart.set!.field] = goToCart.set!.value
+    cartValues = decodedCart.reconciledValues(from: cartValues)
+    guard case .section(let grown) = decodedCart.shownFooter(values: cartValues).first, grown.id == "shop-bar",
+          case .button(let redeem) = grown.blocks.last, redeem.id == "shop-bar-action", redeem.action == "shop.checkout"
+    else { preconditionFailure("The cart's bar redeems") }
+    let confirmBody = decodedCart.confirmBody(redeem.confirm!, values: cartValues)
     precondition(!confirmBody.contains("{total}"), "\(confirmBody)")
     for (id, value) in cartValues { if case .number = value { cartValues[id] = .number(0) } }
     precondition(decodedCart.shownFooter(values: cartValues).isEmpty)
     precondition(decodedCart.button(id: "shop-back")?.icon == "back")
     precondition(decodedCart.allBlocks().contains { if case .section(let section) = $0 { return section.titleSize == "large" }; return false })
-    precondition(swipe?.answerAsToast == true && decodedCart.button(id: "checkout-cart")?.answerAsToast == nil)
+    precondition(swipe?.answerAsToast == true && redeem.answerAsToast == nil)
     precondition(decodedCart.buttonIds.contains("swipe-water"))
     // A swiped row follows the finger, resists past the open position, and catches up once letting go would run it.
     let commit = PrismSwipe.commit(width: 360)

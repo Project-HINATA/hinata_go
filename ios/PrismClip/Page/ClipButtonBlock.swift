@@ -58,7 +58,12 @@ struct ClipButtonBlock: View {
     if button.action == "sheet.close" {
       context.closeSheet?()
     } else if let set = button.set {
-      context.setValue(set.field, .number(Double(set.value)))
+      // Moving to another screen moves the page and reshapes its bar; a quantity changes in place.
+      if case .string = set.value {
+        withAnimation(ClipScreens.motion) { context.setValue(set.field, set.value) }
+      } else {
+        context.setValue(set.field, set.value)
+      }
     } else if let target = context.page.target(for: button, values: context.values) {
       context.openTarget?(target)
     } else if button.confirm != nil {
@@ -82,7 +87,8 @@ struct ClipButtonBlock: View {
       HStack(spacing: 6) {
         if waiting { ProgressView().controlSize(.small).tint(foreground) }
         else if let symbol { Image(systemName: symbol) }
-        if !iconOnly { Text(verbatim: button.label).lineLimit(1) }
+        // Its own width even while it is still growing or shrinking into place.
+        if !iconOnly { Text(verbatim: button.label).lineLimit(1).fixedSize(horizontal: true, vertical: false) }
       }
       .font(.subheadline.weight(.semibold))
       .foregroundStyle(foreground)

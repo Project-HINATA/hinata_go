@@ -102,6 +102,7 @@ struct ClipPageFooter: View {
   let page: PrismPage
   @ObservedObject var form: ClipPageFormState
   var sheetMode = false
+  @Namespace private var bar
 
   var body: some View {
     // The page's own footer and the picked tabs', without what a quantity hides.
@@ -111,6 +112,7 @@ struct ClipPageFooter: View {
       if context.inlineNotice?.presentation != "page" {
         VStack(spacing: 12) { ClipPageBlockList(blocks: footer, depth: 0, context: context) }
           .environment(\.prismInFooter, true)
+          .environment(\.prismBar, bar)
       }
     }
   }
@@ -169,6 +171,28 @@ private func makeClipPageContext(
   )
 }
 
+private struct ClipBarKey: EnvironmentKey {
+  static let defaultValue: Namespace.ID? = nil
+}
+
+extension EnvironmentValues {
+  /// Set inside a page's footer.
+  fileprivate var prismBar: Namespace.ID? {
+    get { self[ClipBarKey.self] }
+    set { self[ClipBarKey.self] = newValue }
+  }
+}
+
+/// In a footer, carries a block from where it was to where it is when what holds it is rebuilt.
+private struct ClipBarPart: ViewModifier {
+  @Environment(\.prismBar) private var bar
+  let id: String
+
+  @ViewBuilder func body(content: Content) -> some View {
+    if let bar { content.matchedGeometryEffect(id: id, in: bar) } else { content }
+  }
+}
+
 struct ClipPageBlockList: View {
   let blocks: [PrismPageBlock]
   let depth: Int
@@ -188,7 +212,13 @@ struct ClipPageBlockView: View {
   let context: ClipPageContext
 
   var body: some View {
-    if depth < PrismPage.maxDepth { content }
+    if depth < PrismPage.maxDepth {
+      // A bar's total and button are the same ones when another screen's bar lists them by the same id.
+      switch block {
+      case .tally, .button: content.modifier(ClipBarPart(id: block.id))
+      default: content
+      }
+    }
   }
 
   @ViewBuilder private var content: some View {

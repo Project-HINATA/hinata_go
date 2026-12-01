@@ -114,19 +114,25 @@ struct MachineLoginView: View {
         .padding(.top, presentsAppClipNotice ? 140 : 12)
         .frame(maxWidth: .infinity)
       }
+      .modifier(ClipScreenScroll())
     }
     .overlay(alignment: .bottom) {
-      if hasMainFooter, let page = model.page {
-        ClipPageFooter(page: page, form: pageForm)
-          .background(GeometryReader { footer in
-            Color.clear.onChange(of: footer.size.height, initial: true) { footerHeight = footer.size.height }
-          })
-          // The page's own width, so a card in the footer lines up with the cards above it.
-          .frame(maxWidth: 480)
-          .padding(.horizontal, 20)
-          .padding(.bottom, 12)
-          .frame(maxWidth: .infinity)
+      ZStack(alignment: .bottom) {
+        if hasMainFooter, let page = model.page {
+          ClipPageFooter(page: page, form: pageForm)
+            .background(GeometryReader { footer in
+              Color.clear.onChange(of: footer.size.height, initial: true) { footerHeight = footer.size.height }
+            })
+            // The page's own width, so a card in the footer lines up with the cards above it.
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity)
+            // It rises into place when there is first something for it to say.
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
       }
+      .animation(ClipScreens.motion, value: hasMainFooter)
     }
     .background(Color(.systemGroupedBackground).ignoresSafeArea())
   }
@@ -648,6 +654,7 @@ private struct ClipAccountContent: View {
         .frame(maxWidth: 480)
         .frame(maxWidth: .infinity)
       }
+      .modifier(ClipScreenScroll())
       .overlay(alignment: .bottom) {
         if hasFooter, let sheetPage = page {
           VStack(spacing: 12) {

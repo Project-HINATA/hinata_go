@@ -47,7 +47,8 @@ struct PrismPageButton: Decodable {
   var collect: [String]? = nil
   /// Pressing it opens this page one level down and sends nothing; what it collects goes with the target.
   var open: PrismPageTarget? = nil
-  /// Pressing it sets a stepper on this page and sends nothing.
+  /// Pressing it changes what is kept for a field and sends nothing: a number sets a stepper, a string
+  /// picks an item of `segments`.
   var set: SetValue? = nil
   var confirm: Confirm? = nil
   var menu: Menu? = nil
@@ -60,7 +61,7 @@ struct PrismPageButton: Decodable {
 
   struct SetValue: Decodable {
     let field: String
-    let value: Int
+    let value: PrismPageValue
   }
 
   struct Wait: Decodable {
@@ -462,6 +463,8 @@ struct PrismPageLinks: Decodable {
 struct PrismPageSegments: Decodable {
   let id: String
   let selected: String
+  /// `screens` draws no tabs: buttons move between the items.
+  var style: String? = nil
   let items: [Item]
 
   struct Item: Decodable, Identifiable {
