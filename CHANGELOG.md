@@ -2,6 +2,16 @@
 
 HINATA Go for Android, iOS and the web (<https://go.neri.moe>).
 
+## 2.12.0 - 2026-12-02
+
+### 中文
+
+- PRiSM Link 更新
+
+### English
+
+- PRiSM Link updates
+
 ## 2.11.0 - 2026-11-13
 
 ### 中文
