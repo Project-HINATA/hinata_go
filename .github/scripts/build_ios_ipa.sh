@@ -46,6 +46,8 @@ if [[ ! -d "$dext_path" || -L "$dext_path" ]]; then
   echo "USB driver extension missing from archive" >&2
   exit 1
 fi
+# App Store Connect rejects a DriverKit extension without a display name.
+/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$dext_path/Info.plist" >/dev/null
 for plist_key in CFBundleShortVersionString CFBundleVersion; do
   app_version="$(/usr/libexec/PlistBuddy -c "Print :$plist_key" "$app_path/Info.plist")"
   clip_version="$(/usr/libexec/PlistBuddy -c "Print :$plist_key" "$clip_path/Info.plist")"
