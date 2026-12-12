@@ -2,6 +2,16 @@
 
 HINATA Go for Android, iOS and the web (<https://go.neri.moe>).
 
+## 2.13.0 - 2026-12-12
+
+### 中文
+
+- iPadOS：支持在搭载 M 系列芯片的 iPad 上通过 USB 连接 HINATA 读卡器（首次使用需在「设置 → 隐私与安全性 → 驱动程序」中启用 HINATA Go）
+
+### English
+
+- iPadOS: Added support for connecting HINATA readers over USB on iPads with M-series chips (enable HINATA Go under Settings → Privacy & Security → Drivers before first use)
+
 ## 2.12.0 - 2026-12-02
 
 ### 中文
