@@ -34,6 +34,8 @@ flutter:
         package: moe.neri.quick_usb
         pluginClass: QuickUsbPlugin
         dartPluginClass: QuickUsbAndroid
+      ios:
+        dartPluginClass: QuickUsbDriverKit
 
   # To add assets to your plugin package, add an assets section, like this:
   # assets:

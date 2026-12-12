@@ -536,6 +536,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanUsbDevice => '扫描 USB 设备';
 
   @override
+  String get ipadosDriverHint =>
+      '首次在 iPad 上使用 USB 读卡器？请前往「设置 → 隐私与安全性 → 驱动程序」启用 HINATA Go，然后重新插拔读卡器。';
+
+  @override
+  String get openSettings => '打开设置';
+
+  @override
   String get saveToFlash => '保存到闪存';
 
   @override

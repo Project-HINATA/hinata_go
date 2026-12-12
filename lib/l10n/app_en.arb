@@ -755,6 +755,14 @@
   "@scanUsbDevice": {
     "description": "Button to scan for USB hardware"
   },
+  "ipadosDriverHint": "First time using a USB reader on iPad? Enable HINATA Go in Settings → Privacy & Security → Drivers, then reconnect the reader.",
+  "@ipadosDriverHint": {
+    "description": "Hint explaining how to enable the DriverKit USB driver in iPadOS Settings"
+  },
+  "openSettings": "Open Settings",
+  "@openSettings": {
+    "description": "Button label to open system settings"
+  },
   "saveToFlash": "Save to Flash Storage",
   "@saveToFlash": {
     "description": "Commit settings to non-volatile memory"

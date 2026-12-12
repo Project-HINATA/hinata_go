@@ -4,9 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../providers/app_update_provider.dart';
+import '../providers/hardware_device_provider.dart';
 import '../providers/navigation_bar_provider.dart';
 import '../providers/navigation_provider.dart';
+import 'components/device/device_mini_bar.dart';
 import 'widgets/app_swipe_navigation.dart';
+
+const double _nativeFloatingDeviceBarInset = 80;
 
 class NativeHostedScaffold extends ConsumerStatefulWidget {
   const NativeHostedScaffold({required this.navigationShell, super.key});
@@ -169,13 +173,60 @@ class _NativeHostedScaffoldState extends ConsumerState<NativeHostedScaffold> {
       _publishActionButton(config);
     });
 
-    return Scaffold(
-      body: AppSwipeNavigation(
-        tabAxis: ref.watch(navigationBarAxisProvider),
-        branchIndex: widget.navigationShell.currentIndex,
-        onBranchSelected: (index) => widget.navigationShell.goBranch(index),
-        child: widget.navigationShell,
-      ),
+    final hardwareDeviceState = ref.watch(hardwareDeviceProvider);
+    final showFloatingDeviceBar = hardwareDeviceState.hidAvailable;
+    final mediaQuery = MediaQuery.of(context);
+
+    Widget content = AppSwipeNavigation(
+      tabAxis: ref.watch(navigationBarAxisProvider),
+      branchIndex: widget.navigationShell.currentIndex,
+      onBranchSelected: (index) => widget.navigationShell.goBranch(index),
+      child: widget.navigationShell,
     );
+
+    if (showFloatingDeviceBar) {
+      content = Stack(
+        children: [
+          Positioned.fill(
+            child: MediaQuery(
+              data: mediaQuery.copyWith(
+                padding: mediaQuery.padding.copyWith(
+                  bottom:
+                      mediaQuery.padding.bottom + _nativeFloatingDeviceBarInset,
+                ),
+                viewPadding: mediaQuery.viewPadding.copyWith(
+                  bottom:
+                      mediaQuery.viewPadding.bottom +
+                      _nativeFloatingDeviceBarInset,
+                ),
+                systemGestureInsets: mediaQuery.systemGestureInsets.copyWith(
+                  bottom:
+                      mediaQuery.systemGestureInsets.bottom +
+                      _nativeFloatingDeviceBarInset,
+                ),
+              ),
+              child: content,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 800),
+                  child: const DeviceMiniBar(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Scaffold(body: content);
   }
 }

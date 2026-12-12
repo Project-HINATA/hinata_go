@@ -5,12 +5,14 @@ import 'dart:typed_data';
 
 import 'package:quick_usb/quick_usb.dart';
 
+import 'hid_bridge_driverkit.dart';
 import 'hid_bridge_interface.dart';
 
-// Re-export interface for convenience
+// Re-export interface & DriverKit implementation for convenience and testing
+export 'hid_bridge_driverkit.dart';
 export 'hid_bridge_interface.dart';
 
-HIDManager createHID() => NativeHID();
+HIDManager createHID() => Platform.isIOS ? DriverKitHID() : NativeHID();
 
 const _nativeBridgeVendorId = 0xF822;
 

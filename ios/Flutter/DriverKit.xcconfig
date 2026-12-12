@@ -1,0 +1,8 @@
+// DriverKit build settings for M-series iPadOS USB reader support.
+// Pass via `xcodebuild -scheme Runner-DriverKit -xcconfig
+// ios/Flutter/DriverKit.xcconfig`; the App Store build in
+// .github/scripts/build_ios_ipa.sh does this. The plain Runner scheme leaves
+// the driver out, so Simulator and day-to-day builds stay unaffected.
+HINATA_RUNNER_ENTITLEMENTS = Runner/Runner-DriverKit.entitlements
+HINATA_EMBED_DRIVERKIT = YES
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) HINATA_DRIVERKIT_ENABLED
