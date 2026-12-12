@@ -1064,6 +1064,18 @@ abstract class AppLocalizations {
   /// **'Scan USB Device'**
   String get scanUsbDevice;
 
+  /// Hint explaining how to enable the DriverKit USB driver in iPadOS Settings
+  ///
+  /// In en, this message translates to:
+  /// **'First time using a USB reader on iPad? Enable HINATA Go in Settings → Privacy & Security → Drivers, then reconnect the reader.'**
+  String get ipadosDriverHint;
+
+  /// Button label to open system settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
   /// Commit settings to non-volatile memory
   ///
   /// In en, this message translates to:

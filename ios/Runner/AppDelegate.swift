@@ -8,6 +8,9 @@ import UIKit
   lazy var deviceOrientationBridge = DeviceOrientationBridge(
     messenger: flutterEngine.binaryMessenger
   )
+  lazy var driverKitBridge = HinataDriverKitBridge(
+    messenger: flutterEngine.binaryMessenger
+  )
 
   override func application(
     _ application: UIApplication,
@@ -19,6 +22,7 @@ import UIKit
     StoreVisitLiveActivityManager.shared.startGlobalActivityTracking()
     _ = nativeShellBridge
     _ = deviceOrientationBridge
+    _ = driverKitBridge
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

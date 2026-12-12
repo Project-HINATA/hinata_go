@@ -114,6 +114,16 @@
 		D1A000000000000000000002 /* ClipBillBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B000000000000000000001 /* ClipBillBlock.swift */; };
 		D1A000000000000000000003 /* ClipListBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B000000000000000000002 /* ClipListBlock.swift */; };
 		D1A000000000000000000004 /* ClipListBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B000000000000000000002 /* ClipListBlock.swift */; };
+		D4B000000000000000000001 /* HinataIOKitClient.c in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000002 /* HinataIOKitClient.c */; };
+		D4B000000000000000000002 /* HinataDriverKitBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000003 /* HinataDriverKitBridge.swift */; };
+		D4B000000000000000000011 /* HinataUsbDriver.iig in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000011 /* HinataUsbDriver.iig */; };
+		D4B000000000000000000012 /* HinataUsbDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000012 /* HinataUsbDriver.cpp */; };
+		D4B000000000000000000013 /* HinataUsbUserClient.iig in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000013 /* HinataUsbUserClient.iig */; };
+		D4B000000000000000000014 /* HinataUsbUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000014 /* HinataUsbUserClient.cpp */; };
+		D4B000000000000000000015 /* HinataBootloaderDevice.iig in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000023 /* HinataBootloaderDevice.iig */; };
+		D4B000000000000000000016 /* HinataBootloaderDevice.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000024 /* HinataBootloaderDevice.cpp */; };
+		D4B000000000000000000019 /* DriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D4A000000000000000000019 /* DriverKit.framework */; };
+		D4B00000000000000000001A /* USBDriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D4A00000000000000000001A /* USBDriverKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -262,6 +272,24 @@
 		8AFD48A3AB7D950CD636E491 /* ClipTableBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipTableBlock.swift; sourceTree = "<group>"; };
 		D1B000000000000000000001 /* ClipBillBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipBillBlock.swift; sourceTree = "<group>"; };
 		D1B000000000000000000002 /* ClipListBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipListBlock.swift; sourceTree = "<group>"; };
+		D4A000000000000000000001 /* HinataIOKitClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HinataIOKitClient.h; sourceTree = "<group>"; };
+		D4A000000000000000000002 /* HinataIOKitClient.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = HinataIOKitClient.c; sourceTree = "<group>"; };
+		D4A000000000000000000003 /* HinataDriverKitBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HinataDriverKitBridge.swift; sourceTree = "<group>"; };
+		D4A000000000000000000004 /* Runner-DriverKit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Runner-DriverKit.entitlements"; sourceTree = "<group>"; };
+		D4A000000000000000000005 /* DriverKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = DriverKit.xcconfig; path = Flutter/DriverKit.xcconfig; sourceTree = "<group>"; };
+		D4A000000000000000000010 /* HinataUsbProtocol.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HinataUsbProtocol.h; sourceTree = "<group>"; };
+		D4A000000000000000000011 /* HinataUsbDriver.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = HinataUsbDriver.iig; sourceTree = "<group>"; };
+		D4A000000000000000000012 /* HinataUsbDriver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HinataUsbDriver.cpp; sourceTree = "<group>"; };
+		D4A000000000000000000013 /* HinataUsbUserClient.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = HinataUsbUserClient.iig; sourceTree = "<group>"; };
+		D4A000000000000000000014 /* HinataUsbUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HinataUsbUserClient.cpp; sourceTree = "<group>"; };
+		D4A000000000000000000023 /* HinataBootloaderDevice.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = HinataBootloaderDevice.iig; sourceTree = "<group>"; };
+		D4A000000000000000000024 /* HinataBootloaderDevice.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HinataBootloaderDevice.cpp; sourceTree = "<group>"; };
+		D4A000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D4A000000000000000000016 /* HinataUsbDriver-Dev.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "HinataUsbDriver-Dev.entitlements"; sourceTree = "<group>"; };
+		D4A000000000000000000017 /* HinataUsbDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HinataUsbDriver.entitlements; sourceTree = "<group>"; };
+		D4A000000000000000000018 /* moe.neri.hinatago.usbdriver.dext */ = {isa = PBXFileReference; explicitFileType = "wrapper.driver-extension"; includeInIndex = 0; path = moe.neri.hinatago.usbdriver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4A000000000000000000019 /* DriverKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DriverKit.framework; path = System/DriverKit/System/Library/Frameworks/DriverKit.framework; sourceTree = SDKROOT; };
+		D4A00000000000000000001A /* USBDriverKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = USBDriverKit.framework; path = System/DriverKit/System/Library/Frameworks/USBDriverKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -298,6 +326,15 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4D000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4B000000000000000000019 /* DriverKit.framework in Frameworks */,
+				D4B00000000000000000001A /* USBDriverKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -382,6 +419,7 @@
 				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
+				D4A000000000000000000005 /* DriverKit.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
 			);
 			name = Flutter;
@@ -391,6 +429,7 @@
 			isa = PBXGroup;
 			children = (
 				70696FD0B07D5DC340FBEE18 /* PrismCore */,
+				D4C000000000000000000001 /* HinataUsbDriver */,
 				C3C00000000000000000001 /* HINATALiveActivityExtension */,
 				C3C00000000000000000002 /* PrismClipLiveActivityExtension */,
 				9740EEB11CF90186004384FC /* Flutter */,
@@ -410,6 +449,7 @@
 				FA100BF03C7C425DBFABB85A /* PRiSM Link.app */,
 				C2C000000000000000000016 /* HINATALiveActivityExtension.appex */,
 				C2C000000000000000000017 /* PrismClipLiveActivityExtension.appex */,
+				D4A000000000000000000018 /* moe.neri.hinatago.usbdriver.dext */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -425,11 +465,15 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				3B3967171E833CAA004F5970 /* Runner.entitlements */,
+				D4A000000000000000000004 /* Runner-DriverKit.entitlements */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				B1C000000000000000000009 /* NativeShellBridge.swift */,
 				B1C00000000000000000000A /* NativeShellViewController.swift */,
 				29AF5A4F2ED44122568D6750 /* PrismURLBridge.swift */,
+				D4A000000000000000000001 /* HinataIOKitClient.h */,
+				D4A000000000000000000002 /* HinataIOKitClient.c */,
+				D4A000000000000000000003 /* HinataDriverKitBridge.swift */,
 				AA1100000000000000000013 /* InfoPlist.xcstrings */,
 				D1C000000000000000000001 /* ../PrismClip/PrismAPI.swift */,
 				D1C000000000000000000002 /* ../PrismClip/LocationService.swift */,
@@ -438,6 +482,23 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		D4C000000000000000000001 /* HinataUsbDriver */ = {
+			isa = PBXGroup;
+			children = (
+				D4A000000000000000000010 /* HinataUsbProtocol.h */,
+				D4A000000000000000000011 /* HinataUsbDriver.iig */,
+				D4A000000000000000000012 /* HinataUsbDriver.cpp */,
+				D4A000000000000000000013 /* HinataUsbUserClient.iig */,
+				D4A000000000000000000014 /* HinataUsbUserClient.cpp */,
+				D4A000000000000000000023 /* HinataBootloaderDevice.iig */,
+				D4A000000000000000000024 /* HinataBootloaderDevice.cpp */,
+				D4A000000000000000000015 /* Info.plist */,
+				D4A000000000000000000016 /* HinataUsbDriver-Dev.entitlements */,
+				D4A000000000000000000017 /* HinataUsbDriver.entitlements */,
+			);
+			path = HinataUsbDriver;
 			sourceTree = "<group>";
 		};
 		C3C00000000000000000001 /* HINATALiveActivityExtension */ = {
@@ -530,6 +591,7 @@
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				B138DD4FBA74A1E29D330542 /* Embed App Clips */,
 				C7C00000000000000000001 /* Embed HINATA Live Activity */,
+				D4D000000000000000000004 /* Embed HinataUsbDriver (DriverKit) */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
@@ -579,6 +641,23 @@
 			productReference = C2C000000000000000000017 /* PrismClipLiveActivityExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		D4E000000000000000000001 /* HinataUsbDriver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D4F000000000000000000001 /* Build configuration list for PBXNativeTarget "HinataUsbDriver" */;
+			buildPhases = (
+				D4D000000000000000000001 /* Sources */,
+				D4D000000000000000000002 /* Frameworks */,
+				D4D000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HinataUsbDriver;
+			productName = moe.neri.hinatago.usbdriver;
+			productReference = D4A000000000000000000018 /* moe.neri.hinatago.usbdriver.dext */;
+			productType = "com.apple.product-type.driver-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -624,6 +703,7 @@
 				536456333E034E609C9EF501 /* PRiSM Link */,
 				C8C00000000000000000002 /* PrismClipLiveActivityExtension */,
 				C8C00000000000000000001 /* HINATALiveActivityExtension */,
+				D4E000000000000000000001 /* HinataUsbDriver */,
 			);
 		};
 /* End PBXProject section */
@@ -675,9 +755,31 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D4D000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		D4D000000000000000000004 /* Embed HinataUsbDriver (DriverKit) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Embed HinataUsbDriver (DriverKit)";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"${HINATA_EMBED_DRIVERKIT:-NO}\" != \"YES\" ] || [ \"${PLATFORM_NAME}\" != \"iphoneos\" ]; then\n  exit 0\nfi\nDEXT_NAME=\"moe.neri.hinatago.usbdriver.dext\"\nDEXT_SRC=\"${BUILT_PRODUCTS_DIR}/../${CONFIGURATION}-driverkit/${DEXT_NAME}\"\nif [ ! -d \"${DEXT_SRC}\" ]; then\n  echo \"error: HinataUsbDriver.dext not found at ${DEXT_SRC}. Build scheme Runner-DriverKit or HinataUsbDriver first.\" >&2\n  exit 1\nfi\nDEST_DIR=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}/SystemExtensions\"\nmkdir -p \"${DEST_DIR}\"\nrm -rf \"${DEST_DIR}/${DEXT_NAME}\"\n# Archive builds leave the dext as a symlink into UninstalledProducts; copy the real bundle.\nDEXT_REAL=\"$(cd -P \"${DEXT_SRC}\" && pwd)\"\nditto \"${DEXT_REAL}\" \"${DEST_DIR}/${DEXT_NAME}\"\n";
+		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -816,6 +918,21 @@
 				CED5B4124BB758F190316B13 /* ClipTableBlock.swift in Sources */,
 				D1A000000000000000000002 /* ClipBillBlock.swift in Sources */,
 				D1A000000000000000000004 /* ClipListBlock.swift in Sources */,
+				D4B000000000000000000001 /* HinataIOKitClient.c in Sources */,
+				D4B000000000000000000002 /* HinataDriverKitBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4D000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4B000000000000000000011 /* HinataUsbDriver.iig in Sources */,
+				D4B000000000000000000012 /* HinataUsbDriver.cpp in Sources */,
+				D4B000000000000000000013 /* HinataUsbUserClient.iig in Sources */,
+				D4B000000000000000000014 /* HinataUsbUserClient.cpp in Sources */,
+				D4B000000000000000000015 /* HinataBootloaderDevice.iig in Sources */,
+				D4B000000000000000000016 /* HinataBootloaderDevice.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -934,18 +1051,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(HINATA_RUNNER_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = XKKMJBTHX5;
 				ENABLE_BITCODE = NO;
+				HINATA_EMBED_DRIVERKIT = NO;
+				HINATA_RUNNER_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "HINATA Go";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-framework",
+					IOKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1218,18 +1342,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(HINATA_RUNNER_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = XKKMJBTHX5;
 				ENABLE_BITCODE = NO;
+				HINATA_EMBED_DRIVERKIT = NO;
+				HINATA_RUNNER_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "HINATA Go";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-framework",
+					IOKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1252,18 +1383,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "$(HINATA_RUNNER_ENTITLEMENTS)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = XKKMJBTHX5;
 				ENABLE_BITCODE = NO;
+				HINATA_EMBED_DRIVERKIT = NO;
+				HINATA_RUNNER_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "HINATA Go";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-framework",
+					IOKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1402,6 +1540,72 @@
 			};
 			name = Profile;
 		};
+		D4F000000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CODE_SIGN_ENTITLEMENTS = "HinataUsbDriver/HinataUsbDriver-Dev.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = XKKMJBTHX5;
+				DRIVERKIT_DEPLOYMENT_TARGET = 23.0;
+				INFOPLIST_FILE = HinataUsbDriver/Info.plist;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago.usbdriver;
+				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
+				SDKROOT = driverkit;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = driverkit;
+			};
+			name = Debug;
+		};
+		D4F000000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CODE_SIGN_ENTITLEMENTS = HinataUsbDriver/HinataUsbDriver.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = XKKMJBTHX5;
+				DRIVERKIT_DEPLOYMENT_TARGET = 23.0;
+				INFOPLIST_FILE = HinataUsbDriver/Info.plist;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago.usbdriver;
+				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
+				SDKROOT = driverkit;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = driverkit;
+			};
+			name = Release;
+		};
+		D4F000000000000000000013 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_CXX_LIBRARY = "libc++";
+				CODE_SIGN_ENTITLEMENTS = "HinataUsbDriver/HinataUsbDriver-Dev.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = XKKMJBTHX5;
+				DRIVERKIT_DEPLOYMENT_TARGET = 23.0;
+				INFOPLIST_FILE = HinataUsbDriver/Info.plist;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = moe.neri.hinatago.usbdriver;
+				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
+				SDKROOT = driverkit;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = driverkit;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1461,6 +1665,16 @@
 				3EC0B25A1D5A480914150A40 /* Debug */,
 				72CE3FD5E171AAEF2A078AD3 /* Release */,
 				78C6639FF558A84EAB82FBFA /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D4F000000000000000000001 /* Build configuration list for PBXNativeTarget "HinataUsbDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4F000000000000000000011 /* Debug */,
+				D4F000000000000000000012 /* Release */,
+				D4F000000000000000000013 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

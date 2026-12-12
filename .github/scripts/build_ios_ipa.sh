@@ -29,14 +29,23 @@ flutter build ios --release --config-only \
   --split-debug-info=build/symbols \
   --obfuscate
 
-xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+# Runner-DriverKit builds the USB DriverKit extension and embeds it in the app
+# so M-series iPads can use a reader over USB.
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner-DriverKit \
   -configuration Release -destination 'generic/platform=iOS' \
+  -xcconfig ios/Flutter/DriverKit.xcconfig \
   -archivePath build/ios/archive/Runner.xcarchive \
   "${signing_args[@]}" archive
 
 app_path=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
 clip_path="$app_path/AppClips/PRiSM Link.app"
 test -d "$clip_path"
+dext_path="$app_path/SystemExtensions/moe.neri.hinatago.usbdriver.dext"
+# A symlink here means the archive lost the driver.
+if [[ ! -d "$dext_path" || -L "$dext_path" ]]; then
+  echo "USB driver extension missing from archive" >&2
+  exit 1
+fi
 for plist_key in CFBundleShortVersionString CFBundleVersion; do
   app_version="$(/usr/libexec/PlistBuddy -c "Print :$plist_key" "$app_path/Info.plist")"
   clip_version="$(/usr/libexec/PlistBuddy -c "Print :$plist_key" "$clip_path/Info.plist")"
@@ -53,3 +62,28 @@ xcodebuild -exportArchive \
   -exportPath build/ios/ipa \
   -exportOptionsPlist ios/ExportOptions.plist \
   "${signing_args[@]}"
+
+# The App Store build must carry the production DriverKit entitlements, and
+# the driver must accept only the reader's approved USB vendor ID (0xF822).
+ipa_path="$(find build/ios/ipa -maxdepth 1 -name '*.ipa' -print -quit)"
+test -n "$ipa_path"
+verify_dir="$(mktemp -d "$RUNNER_TEMP/hinata-ipa.XXXXXX")"
+unzip -q "$ipa_path" -d "$verify_dir"
+exported_app="$verify_dir/Payload/Runner.app"
+exported_dext="$exported_app/SystemExtensions/moe.neri.hinatago.usbdriver.dext"
+codesign --verify --deep --strict "$exported_app"
+codesign -d --entitlements :- "$exported_app" > "$verify_dir/app.plist" 2>/dev/null
+codesign -d --entitlements :- "$exported_dext" > "$verify_dir/dext.plist" 2>/dev/null
+entitlement() {
+  /usr/libexec/PlistBuddy -c "Print :$2" "$verify_dir/$1.plist" 2>/dev/null || true
+}
+if [[ "$(entitlement app com.apple.developer.driverkit.communicates-with-drivers)" != "true" ]]; then
+  echo "App is missing the DriverKit communicates-with-drivers entitlement" >&2
+  exit 1
+fi
+if [[ "$(entitlement dext com.apple.developer.driverkit)" != "true" ||
+      "$(entitlement dext com.apple.developer.driverkit.transport.usb:0:idVendor)" != "63522" ]]; then
+  echo "USB driver extension is missing its production DriverKit entitlements" >&2
+  exit 1
+fi
+rm -rf "$verify_dir"

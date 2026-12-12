@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hinata_go/context_extensions.dart';
@@ -14,6 +15,8 @@ class DisconnectedState extends ConsumerWidget {
     final state = ref.watch(hardwareDeviceProvider);
     final l10n = context.l10n;
     final canUseHid = state.hidAvailable;
+    final showIosDriverHint =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && canUseHid;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -64,6 +67,26 @@ class DisconnectedState extends ConsumerWidget {
                         icon: const Icon(Icons.search),
                         label: Text(l10n.scanUsbDevice),
                       ),
+                    if (showIosDriverHint) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        l10n.ipadosDriverHint,
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          ref
+                              .read(hardwareDeviceProvider.notifier)
+                              .openDriverSettings();
+                        },
+                        icon: const Icon(Icons.settings_outlined),
+                        label: Text(l10n.openSettings),
+                      ),
+                    ],
                     if (state.error != null) ...[
                       const SizedBox(height: 16),
                       Text(

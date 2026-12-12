@@ -1,0 +1,38 @@
+#ifndef HINATA_USB_DRIVER_IIG
+#define HINATA_USB_DRIVER_IIG
+
+#include <Availability.h>
+#include <DriverKit/IOService.iig>
+#include <DriverKit/OSAction.iig>
+#include <USBDriverKit/IOUSBHostInterface.iig>
+#include <USBDriverKit/IOUSBHostPipe.iig>
+
+class HinataUsbUserClient;
+
+class HinataUsbDriver : public IOService
+{
+public:
+    virtual bool init() override;
+    virtual void free() override;
+
+    virtual kern_return_t Start(IOService *provider) override;
+    virtual kern_return_t Stop(IOService *provider) override;
+
+    virtual kern_return_t NewUserClient(uint32_t type,
+                                        IOUserClient **userClient) override;
+
+    virtual void CompleteRead(OSAction *action,
+                              IOReturn status,
+                              uint32_t actualByteCount,
+                              uint64_t completionTimestamp) TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    kern_return_t CopyDeviceInfo(void *outBuffer, size_t outBufferSize) LOCALONLY;
+    kern_return_t SendReport(const uint8_t *bytes, uint32_t length) LOCALONLY;
+    kern_return_t TransferIn(uint8_t *outBytes,
+                             uint32_t maxLength,
+                             uint32_t *outTransferred) LOCALONLY;
+    kern_return_t AttachStreamingClient(HinataUsbUserClient *client) LOCALONLY;
+    void DetachStreamingClient(HinataUsbUserClient *client) LOCALONLY;
+};
+
+#endif /* HINATA_USB_DRIVER_IIG */

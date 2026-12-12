@@ -20,6 +20,8 @@
         <string>HINATA CI App Store moe.neri.hinatago.liveactivity</string>
         <key>moe.neri.hinatago.prism.liveactivity</key>
         <string>HINATA CI App Store moe.neri.hinatago.prism.liveactivity</string>
+        <key>moe.neri.hinatago.usbdriver</key>
+        <string>HINATA CI App Store moe.neri.hinatago.usbdriver</string>
     </dict>
     <key>teamID</key>
     <string>XKKMJBTHX5</string>

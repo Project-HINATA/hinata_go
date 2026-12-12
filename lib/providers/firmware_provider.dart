@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hinata_firmware_feature/hinata_firmware_feature.dart';
@@ -206,7 +208,9 @@ class FirmwareNotifier extends Notifier<FirmwareState> {
         progress: 1.0,
         hasBadgeUpdate: false,
       );
-    } catch (e) {
+    } catch (e, s) {
+      log('Firmware flash failed', error: e, stackTrace: s);
+      debugPrint('Firmware flash failed: $e');
       state = state.copyWith(
         status: FirmwareUpdateStatus.error,
         statusText: "Flash Error",

@@ -118,7 +118,9 @@ platform :ios do
       "moe.neri.hinatago",
       "moe.neri.hinatago.prism",
       "moe.neri.hinatago.liveactivity",
-      "moe.neri.hinatago.prism.liveactivity"
+      "moe.neri.hinatago.prism.liveactivity",
+      # The USB DriverKit extension embedded under Runner.app/SystemExtensions.
+      "moe.neri.hinatago.usbdriver"
     ].each do |bundle_id|
       get_provisioning_profile(
         api_key: api_key,

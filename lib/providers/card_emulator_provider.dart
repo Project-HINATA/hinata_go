@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../core/engine/card_emulation.dart';
@@ -62,10 +60,9 @@ class CardEmulatorState {
   );
 }
 
-/// The PN532 can emulate a card only through a connected HINATA reader, and
-/// iOS cannot drive one.
+/// The PN532 can emulate a card through a connected HINATA reader (Android,
+/// Web, or M-series iPadOS via DriverKit).
 final cardEmulatorAvailableProvider = Provider<bool>((ref) {
-  if (!kIsWeb && Platform.isIOS) return false;
   return ref.watch(hardwareDeviceProvider).connectedDevice != null;
 });
 

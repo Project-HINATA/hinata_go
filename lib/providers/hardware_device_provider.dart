@@ -70,27 +70,58 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
   int _connectGeneration = 0;
   String? _connectingDeviceKey;
   Completer<void>? _activePoll;
+  bool _listenersInitialized = false;
+
+  HIDManager get _hid => ref.read(hidManagerProvider);
 
   @override
   HardwareDeviceState build() {
+    _listenersInitialized = false;
     final hidAvailable = _safeCanUseHid();
-    _initHidListeners();
+    if (hidAvailable) {
+      _initHidListeners();
+    } else {
+      unawaited(_probeAsyncHidAvailability());
+    }
     return HardwareDeviceState(hidAvailable: hidAvailable);
   }
 
+  Future<void> _probeAsyncHidAvailability() async {
+    try {
+      final available = await _hid.checkHidAvailability();
+      if (!ref.mounted || !available) {
+        return;
+      }
+      if (!state.hidAvailable) {
+        state = state.copyWith(hidAvailable: true);
+      }
+      _initHidListeners();
+    } catch (e, s) {
+      log(
+        'Failed to asynchronously probe HID availability.',
+        error: e,
+        stackTrace: s,
+      );
+    }
+  }
+
   void _initHidListeners() {
+    if (_listenersInitialized) {
+      return;
+    }
     final canUseHid = _safeCanUseHid();
     if (!canUseHid) {
       log('HID unavailable on current platform/browser, skipping HID init.');
       return;
     }
+    _listenersInitialized = true;
 
-    hid.onConnect((event) {
+    _hid.onConnect((event) {
       log("Auto-connected to device: ${event.device}");
       unawaited(_connectToHidDeviceWhenReady(event.device));
     });
 
-    hid.onDisconnect((event) {
+    _hid.onDisconnect((event) {
       log("Disconnected from device: ${event.device}");
       _connectGeneration++;
 
@@ -112,7 +143,7 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
     });
 
     // Try to get already connected devices
-    hid
+    _hid
         .getDevices()
         .then((devices) async {
           if (devices.isNotEmpty) {
@@ -130,10 +161,26 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
 
   Future<void> requestUsbDevice() async {
     state = state.copyWith(isConnecting: true, error: null);
-    if (!_safeCanUseHid()) {
+    var available = _safeCanUseHid();
+    if (!available) {
+      try {
+        available = await _hid.checkHidAvailability();
+        if (available && ref.mounted) {
+          state = state.copyWith(hidAvailable: true);
+          _initHidListeners();
+        }
+      } catch (e, s) {
+        log(
+          'Failed to check HID availability on request.',
+          error: e,
+          stackTrace: s,
+        );
+      }
+    }
+    if (!available) {
       state = state.copyWith(
         isConnecting: false,
-        error: 'USB HID is not available in this browser',
+        error: 'USB HID is not available in this environment',
       );
       return;
     }
@@ -142,7 +189,7 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
       final requestOptions = HIDDeviceRequestOptions(
         filters: [RequestOptionsFilter(vendorId: bridgeVendorId)],
       );
-      final devices = await hid.requestDevice(requestOptions);
+      final devices = await _hid.requestDevice(requestOptions);
       if (devices.isNotEmpty) {
         await _connectToHidDeviceWhenReady(devices.first);
       } else {
@@ -153,6 +200,15 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
       }
     } catch (e) {
       state = state.copyWith(isConnecting: false, error: e.toString());
+    }
+  }
+
+  Future<bool> openDriverSettings() async {
+    try {
+      return await _hid.openDriverSettings();
+    } catch (e, s) {
+      log('Failed to open driver settings.', error: e, stackTrace: s);
+      return false;
     }
   }
 
@@ -261,7 +317,7 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
         await Future.delayed(_pollInterval);
         continue;
       }
-      if (!hid.hasFocus) {
+      if (!_hid.hasFocus) {
         await Future.delayed(const Duration(milliseconds: 200));
         continue;
       }
@@ -396,7 +452,7 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
 
   bool _safeCanUseHid() {
     try {
-      return hid.canUseHid();
+      return _hid.canUseHid();
     } catch (e, s) {
       log('Failed to probe HID availability.', error: e, stackTrace: s);
       return false;
@@ -412,6 +468,8 @@ class HardwareDeviceNotifier extends Notifier<HardwareDeviceState> {
     return connectedDevice?.deviceId == device.productId.toString();
   }
 }
+
+final hidManagerProvider = Provider<HIDManager>((ref) => hid);
 
 final hardwareDeviceProvider =
     NotifierProvider<HardwareDeviceNotifier, HardwareDeviceState>(() {

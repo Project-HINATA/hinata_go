@@ -44,6 +44,14 @@ abstract class HIDManager {
   void onConnect(Function(HIDConnectionEvent) callback);
   void onDisconnect(Function(HIDConnectionEvent) callback);
   bool canUseHid();
+
+  /// Asynchronously probes HID availability on platforms whose capability is
+  /// determined via native channels (such as DriverKit on M-series iPadOS).
+  Future<bool> checkHidAvailability() async => canUseHid();
+
+  /// Opens the platform's driver / USB settings page when supported (iPadOS).
+  Future<bool> openDriverSettings() async => false;
+
   Future<List<HIDDevice>> getDevices();
   Future<List<HIDDevice>> requestDevice(HIDDeviceRequestOptions options);
 

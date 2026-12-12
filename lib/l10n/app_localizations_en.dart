@@ -546,6 +546,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanUsbDevice => 'Scan USB Device';
 
   @override
+  String get ipadosDriverHint =>
+      'First time using a USB reader on iPad? Enable HINATA Go in Settings → Privacy & Security → Drivers, then reconnect the reader.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
   String get saveToFlash => 'Save to Flash Storage';
 
   @override

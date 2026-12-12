@@ -753,6 +753,14 @@
   "@scanUsbDevice": {
     "description": "USB 扫描按钮"
   },
+  "ipadosDriverHint": "首次在 iPad 上使用 USB 读卡器？请前往「设置 → 隐私与安全性 → 驱动程序」启用 HINATA Go，然后重新插拔读卡器。",
+  "@ipadosDriverHint": {
+    "description": "在 iPadOS 设置中启用 DriverKit 驱动的引导提示"
+  },
+  "openSettings": "打开设置",
+  "@openSettings": {
+    "description": "打开系统设置按钮"
+  },
   "saveToFlash": "保存到闪存",
   "@saveToFlash": {
     "description": "将设置写入硬件存储"
