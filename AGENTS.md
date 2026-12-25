@@ -115,3 +115,4 @@ Organize imports strictly in this order, separated by blank lines:
 2. **Atomic Changes**: Keep your changes focused. Do not refactor unrelated files while fixing a bug or adding a feature.
 3. **Verification**: You MUST run `flutter analyze` after completing your code edits. If it fails, fix the errors before concluding your task.
 4. **No Placeholders**: Write complete, production-ready code. Do not leave `// TODO: implement` or `// ... existing code` blocks in your final file writes.
+5. **Hands Off the README**: `README.md` and `README_en.md` are for end users. Do NOT edit them unless the user explicitly asks for a README change; finishing a feature is not a reason to. Never append implementation details (block schemas, class names, layout sizes, API fields) or test screenshots to them. Put those in `docs/` or code comments, and only when they are worth keeping.
