@@ -13,6 +13,8 @@ class SceneDelegate: FlutterSceneDelegate {
       let appDelegate = UIApplication.shared.delegate as? AppDelegate
     else { return }
 
+    appDelegate.startFlutter()
+
     let flutterViewController = FlutterViewController(
       engine: appDelegate.flutterEngine,
       nibName: nil,
