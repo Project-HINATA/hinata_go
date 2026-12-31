@@ -1,8 +1,10 @@
 name: Flutter Android Build & Auto Release
 
 on:
+  # Documentation is not part of what is built.
   push:
     branches: ["main"]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 jobs:
