@@ -1,6 +1,8 @@
 name: Native PRiSM checks
 on:
+  # Documentation is not part of what is built.
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
 permissions:
   contents: read
 env:
