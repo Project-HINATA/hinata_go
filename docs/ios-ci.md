@@ -16,7 +16,7 @@ Runner 镜像参考：[GitHub macOS 26 软件清单](https://github.com/actions/
 
 ## PR 原生回归
 
-`native-checks.yml` 在 pull_request 上执行 macOS Swift 原生检查、无签名 iOS 模拟器首屏/选卡截图和 Flutter 格式/静态分析，独立于 iOS 发布流程。扫码用例使用模拟 HTTP 与认证/定位边界，编译真实共享 Swift 模型、API 与 view model；不读取发布签名密钥，不上传 TestFlight。请求退避与接口配合见 [原生 PRiSM 接口文档](prism-web-integration.md#native-scan-performance-and-prism-request-budgets)。
+`native-checks.yml` 在 pull_request 上执行 macOS Swift 原生检查和 Flutter 格式/静态分析。`native-simulator.yml` 执行无签名 iOS 模拟器首屏/选卡截图，只在 App Clip 的代码（`ios/PrismClip`、`ios/PrismCore`）或测试自身有改动时运行，也可以在 Actions 里手动运行；`scan-preview/project.yml` 增加这些路径以外的源文件时，要同时加进该工作流的 `paths`。两者都独立于 iOS 发布流程。扫码用例使用模拟 HTTP 与认证/定位边界，编译真实共享 Swift 模型、API 与 view model；不读取发布签名密钥，不上传 TestFlight。请求退避与接口配合见 [原生 PRiSM 接口文档](prism-web-integration.md#native-scan-performance-and-prism-request-budgets)。
 
 
 ### Simulator 通知回归
