@@ -50,6 +50,12 @@ void HinataIOKitClientClose(HinataIOKitClient *client) {
   (void)client;
 }
 
+void HinataIOKitClientCloseDevice(HinataIOKitClient *client,
+                                  uint64_t registryId) {
+  (void)client;
+  (void)registryId;
+}
+
 int32_t HinataIOKitClientSendReport(
     HinataIOKitClient *client,
     const uint8_t *bytes,
