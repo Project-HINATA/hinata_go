@@ -425,6 +425,86 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(nav.navigationBar.transform, .identity)
   }
 
+  @MainActor
+  func testChipsLeaveWithTheBarWithoutFading() throws {
+    let (_, bar, nav) = try nativeTopBar()
+    let original = bar.layout
+    defer {
+      bar.setLayout(original)
+      restoreTopBar(bar, nav)
+    }
+    var duo = NativeShellLayout()
+    duo.verticalTabs = true
+    duo.largeTitles = true
+    bar.setLayout(duo)
+    bar.reset(
+      [
+        "token": 80, "title": "Saved Cards", "largeTitle": true, "largeTitleHeight": 52,
+        "chips": [
+          ["title": "Favorites", "selected": true], ["title": "History", "selected": false],
+        ],
+      ], scroll: ["offset": 0])
+    // Let the entrance a tab gives its chips pass.
+    RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+    let strip = try XCTUnwrap(bar.chipStrip)
+    XCTAssertFalse(strip.isHidden)
+
+    // Both move as one block, and the glass keeps its opacity on the way.
+    func checkSlide(_ name: String) throws {
+      var moving = 0
+      for _ in 0..<12 {
+        RunLoop.current.run(until: Date().addingTimeInterval(0.02))
+        guard !strip.isHidden,
+          strip.layer.animation(forKey: "visibility") != nil,
+          let stripLayer = strip.layer.presentation(),
+          let barLayer = nav.navigationBar.layer.presentation()
+        else { continue }
+        XCTAssertEqual(stripLayer.opacity, 1, accuracy: 0.001, name)
+        XCTAssertEqual(stripLayer.transform.m42, barLayer.transform.m42, accuracy: 6, name)
+        if stripLayer.transform.m42 < -1 { moving += 1 }
+      }
+      XCTAssertGreaterThan(moving, 0, name)
+      RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+    }
+
+    for offset in [40, 120, 200, 300] {
+      bar.scroll(token: 80, ["offset": offset], animated: true)
+    }
+    try checkSlide("away")
+    XCTAssertTrue(strip.isHidden)
+    for offset in [290, 270] {
+      bar.scroll(token: 80, ["offset": offset], animated: true)
+    }
+    try checkSlide("back")
+    XCTAssertFalse(strip.isHidden)
+    XCTAssertEqual(strip.transform, .identity)
+    XCTAssertEqual(nav.navigationBar.transform, .identity)
+  }
+
+  @MainActor
+  func testChangingChipsKeepsTheBarButtons() throws {
+    let (_, bar, nav) = try nativeTopBar()
+    defer { restoreTopBar(bar, nav) }
+    func item(selected: Int, icon: String = "plus") -> [String: Any] {
+      [
+        "token": 81, "title": "Saved Cards",
+        "chips": [
+          ["title": "Favorites", "selected": selected == 0],
+          ["title": "History", "selected": selected == 1],
+        ],
+        "actions": [["icon": icon, "menu": [["title": "Add"]]]],
+      ]
+    }
+    bar.reset(item(selected: 0))
+    let navigationItem = try XCTUnwrap(nav.topViewController?.navigationItem)
+    let button = try XCTUnwrap(navigationItem.rightBarButtonItems?.first)
+    bar.reset(item(selected: 1))
+    XCTAssertTrue(navigationItem.rightBarButtonItems?.first === button)
+    // A change to the button itself still reaches the bar.
+    bar.reset(item(selected: 1, icon: "folder"))
+    XCTAssertFalse(navigationItem.rightBarButtonItems?.first === button)
+  }
+
   func testShellLayoutFollowsSizeClasses() {
     func layout(_ width: UIUserInterfaceSizeClass, _ height: UIUserInterfaceSizeClass)
       -> NativeShellLayout
