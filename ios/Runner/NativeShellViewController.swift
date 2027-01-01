@@ -1008,6 +1008,9 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
   /// content it was covering.
   private var barScrolledAway = false
 
+  /// How far the bar and the chip strip under it moved up to leave.
+  private var scrolledAwayDistance: CGFloat = 0
+
   /// The page whose scroll-edge effect was turned off with the bar.
   private weak var scrolledAwayPage: NativeTopBarPageController?
 
@@ -1047,11 +1050,16 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
       page?.scrollProxy.topEdgeEffect.isHidden = away
     }
     scrolledAwayPage = away ? page : nil
+    if away {
+      // The chips leave with the bar, as one block.
+      let strip = chipStrips[ObjectIdentifier(nav)].flatMap { $0.isOnScreen ? $0 : nil }
+      scrolledAwayDistance = max(bar.frame.maxY, strip?.frame.maxY ?? 0)
+    }
     let transform =
-      away ? CGAffineTransform(translationX: 0, y: -bar.frame.maxY) : .identity
+      away ? CGAffineTransform(translationX: 0, y: -scrolledAwayDistance) : .identity
     if animated {
       UIView.animate(
-        withDuration: 0.3,
+        withDuration: NativeTopBarChipStrip.barSlideDuration,
         delay: 0,
         options: [.beginFromCurrentState, .allowUserInteraction, .curveEaseInOut]
       ) {
@@ -1060,7 +1068,7 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
     } else {
       bar.transform = transform
     }
-    syncChips(animated ? .fade : .none)
+    syncChips(animated ? .withBar(distance: scrolledAwayDistance) : .none)
   }
 
   /// A page change or a layout change brings the bar back.
@@ -1192,6 +1200,7 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
     content.titleView?.content.alpha = source.isTitleShown ? 1 : 0
     // Scroll reports for [page] must not fade a title that is not its own.
     page.titleView = nil
+    page.barDescription = nil
     apply(content, to: page.navigationItem, in: nil, animated: false)
   }
 
@@ -1273,6 +1282,12 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
         selected: $0["selected"] as? Bool == true
       )
     }
+    // Chips and scroll heights are not in the bar. Setting its items again for
+    // them would replace the buttons, and a button replaced around a tap loses
+    // the glass that turns into its menu.
+    let description = barDescription(map)
+    guard description != page.barDescription else { return }
+    page.barDescription = description
     let content = makeBarContent(map)
     page.titleView = content.titleView
     apply(
@@ -1281,6 +1296,14 @@ final class NativeTopBarCoordinator: NSObject, UINavigationControllerDelegate {
       in: page.navigationController?.navigationBar,
       animated: animated
     )
+  }
+
+  /// The parts of [map] and of the layout that [makeBarContent] reads.
+  private func barDescription(_ map: [String: Any]) -> NSDictionary {
+    let keys = ["token", "title", "logo", "largeTitle", "back", "leading", "tint", "actions"]
+    var parts = map.filter { keys.contains($0.key) }
+    parts["layout"] = [layout.tabsInBar, layout.largeTitles]
+    return parts as NSDictionary
   }
 
   /// What a page shows in the bar: its title and its buttons.
@@ -1664,6 +1687,10 @@ final class NativeTopBarPageController: UIViewController {
 
   /// The item Dart last described for this page.
   var itemMap: [String: Any] = [:]
+
+  /// What its navigation item was last built from; nil while it shows another
+  /// page's content.
+  var barDescription: NSDictionary?
 
   /// Whether the bar shows this page's small title right now.
   var isTitleShown: Bool { !largeTitle || scrollOffset >= collapseOffset }
@@ -2054,6 +2081,11 @@ final class NativeTopBarChipStrip: UIView {
     case pop
     /// Their tab is coming in, sliding by [shift] like Flutter's tab switch.
     case enter(shift: CGPoint)
+    /// The bar above slides up by [distance] to leave, or back down. The strip
+    /// moves with it and does not fade: glass does not follow the opacity of
+    /// the view around it evenly, and the tinted chip vanished before the
+    /// others.
+    case withBar(distance: CGFloat)
 
     var isAnimated: Bool {
       if case .none = self { return false }
@@ -2064,6 +2096,9 @@ final class NativeTopBarChipStrip: UIView {
   /// How far Flutter slides a tab's page while switching tabs, as a fraction
   /// of the width.
   static let tabSlide: CGFloat = 0.1
+
+  /// How long the bar and the strip take to scroll away or back.
+  static let barSlideDuration: TimeInterval = 0.3
 
   /// Flutter's tab switch: 250ms, ease-out cubic.
   static func tabAnimator() -> UIViewPropertyAnimator {
@@ -2126,6 +2161,7 @@ final class NativeTopBarChipStrip: UIView {
 
   private func appear(_ transition: Transition) {
     let from: CGPoint
+    var fromAlpha: CGFloat = 0
     switch transition {
     case .none:
       isHidden = false
@@ -2135,29 +2171,36 @@ final class NativeTopBarChipStrip: UIView {
     case .push: from = CGPoint(x: bounds.width / 3, y: 0)
     case .pop: from = CGPoint(x: -bounds.width / 3, y: 0)
     case .enter(let shift): from = shift
+    case .withBar(let distance):
+      from = CGPoint(x: 0, y: -distance)
+      fromAlpha = targetAlpha
     }
     let fromHidden = isHidden || alpha < 0.01
     isHidden = false
     animate(
       toAlpha: targetAlpha,
       translation: .zero,
-      from: fromHidden ? (0, from) : nil,
+      from: fromHidden ? (fromAlpha, from) : nil,
       transition
     )
   }
 
   private func disappear(_ transition: Transition) {
-    let to: CGFloat
+    let to: CGPoint
+    var toAlpha: CGFloat = 0
     switch transition {
     case .none:
       animate(toAlpha: 0, translation: .zero, .none)
       isHidden = true
       return
-    case .fade, .enter: to = 0
-    case .push: to = -bounds.width / 3
-    case .pop: to = bounds.width / 3
+    case .fade, .enter: to = .zero
+    case .push: to = CGPoint(x: -bounds.width / 3, y: 0)
+    case .pop: to = CGPoint(x: bounds.width / 3, y: 0)
+    case .withBar(let distance):
+      to = CGPoint(x: 0, y: -distance)
+      toAlpha = covered ? 0.45 : 1
     }
-    animate(toAlpha: 0, translation: CGPoint(x: to, y: 0), transition) {
+    animate(toAlpha: toAlpha, translation: to, transition) {
       guard !self.shown else { return }
       self.isHidden = true
       self.transform = .identity
@@ -2228,6 +2271,11 @@ final class NativeTopBarChipStrip: UIView {
       let animation = CABasicAnimation(keyPath: keyPath)
       animation.duration = 0.25
       animation.timingFunction = CAMediaTimingFunction(controlPoints: 0.215, 0.61, 0.355, 1)
+      return animation
+    case .withBar:
+      let animation = CABasicAnimation(keyPath: keyPath)
+      animation.duration = barSlideDuration
+      animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
       return animation
     case .none, .fade:
       let animation = CABasicAnimation(keyPath: keyPath)
